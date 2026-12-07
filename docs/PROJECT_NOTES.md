@@ -1,0 +1,113 @@
+# Project notes — hk_energy
+
+Operational knowledge that is not obvious from reading the code. Keep it short and
+keep it true: every claim below was measured against the live services.
+
+## Layout
+
+```
+custom_components/hk_energy/
+├── __init__.py        dispatch on entry.data["service"] → clp/ or towngas/
+├── config_flow.py     step 1 service menu; then namespaced clp_* / towngas_* steps
+├── const.py           DOMAIN, SERVICE_CLP, SERVICE_TOWNGAS
+├── sensor.py          platform router
+├── services.yaml      refresh_clp_tariff
+├── clp/               const, sensor, flow_helpers, login, setup
+└── towngas/           client, coordinator, sensor, const, setup
+```
+
+Two services, two config entries, one integration. The failure domains stay apart:
+an expired CLP token must never take TownGas down.
+
+## Things that will bite you
+
+### The `clphk:` statistics prefix is load-bearing
+
+`clp/const.py` keeps `CONF_DOMAIN = "clphk"` on purpose. The Energy Dashboard
+references `clphk:main_hourly_energy` and `clphk:main_hourly_cost`; renaming the
+statistics id orphans the whole history. `PLATFORM_DOMAIN = "hk_energy"` exists for
+the two places that need the owning domain instead.
+
+### Entities are keyed by (domain, platform, unique_id)
+
+Changing the platform name creates *new* entities and leaves the old ones
+`unavailable`. That is how `sensor.clp` once became `unavailable` while
+`sensor.clp_2` held the data. Fix the registry (rewrite `platform`, delete the
+duplicates); never re-point the entity_id.
+
+### `device_info` is read once, when the entity is first added
+
+Anything that must appear on the device card later has to be persisted first — CLP
+writes its account number into the entry the first time it is seen, and reads it
+back in `device_info`. Without that, the serial-number row is empty after every
+restart.
+
+### A form's step_id needs a method of the same name
+
+`async_show_form(step_id="towngas_options", ...)` requires
+`async_step_towngas_options`. Delegating to a privately named helper looks tidier
+and fails at submit time with `Handler ... doesn't support step towngas_options`.
+
+### Translations: no leading/trailing whitespace, no URLs
+
+hassfest rejects both. Put links in `description_placeholders` instead.
+
+## TownGas session rules
+
+Measured, not assumed.
+
+| Fact | Evidence |
+|------|----------|
+| Session lives 20 minutes | `GetLoginExpiresTime` |
+| Plain requests do not slide it | cookie deadline +0s after API calls |
+| `GET /Common/RefreshCookies` renews it only when < ~10 min remain | at 6.2 min → +827s; at 14.6 min → `success` but no change |
+| It needs no CSRF header | plain GET works |
+| A dead session answers the account list with `[]` and HTTP 200 | not a 400, not an error |
+| `fail` from RefreshCookies means there is nothing left to renew | measured on an expired jar |
+| `async_prime()` succeeding proves nothing | anonymous visitors also get a `csrf-token` meta |
+| **One session per account** | signing in elsewhere invalidates the one HA holds |
+
+Consequences baked into the code:
+
+* keep-alive every 5 minutes, so two or three polls land inside the renewal window;
+* cookies are persisted the moment they change, not only when the bills are re-read;
+* the newer of `entry.data["cookies"]` (stamped `cookies_at`) and the Store wins —
+  otherwise a fresh re-authentication is discarded in favour of the expired jar it
+  replaced, and the user sees "login succeeded" followed immediately by failure;
+* a dead session raises `ConfigEntryAuthFailed`, never a bare `UpdateFailed`, so HA
+  shows Re-authenticate instead of sitting silently in `setup_retry`.
+
+## Energy Dashboard
+
+Gas accepts volume units only (m³, ft³, CCF, L, MCF), so monthly MJ consumption
+cannot be used. `sensor.towngas_meter_reading` is the meter counter — monotonic,
+which is the shape the dashboard wants — declared as `gas` in m³.
+
+The m³ label is Home Assistant's name for the meter unit, not a measured volume:
+TownGas states one meter unit is 48 MJ. No MJ→m³ coefficient is invented anywhere.
+
+Gas cost is not available: TownGas bills in MJ tiers plus a monthly standing
+charge, so there is no per-m³ price and no cumulative cost counter.
+
+## WSD (water) — deliberately not built
+
+The eSD portal has everything worth having (meter readings, water and sewage
+charges, 24 months of payments, the bill as a PDF), and it is still not worth it:
+
+* a 4-character image CAPTCHA on every login, not reliably solvable by OCR;
+* five consecutive failures lock the account for 24 hours;
+* 25-minute idle logout, no visible renewal endpoint;
+* Struts 1 HTML tables and a PDF bill, zero JSON;
+* the bill only changes every two months.
+
+A manual "refresh" button with a human-typed code would work. It was declined on
+effort-versus-value, not on feasibility.
+
+## Verification habits
+
+* Restarting HA destroys any config flow the browser has open — the UI then answers
+  `Invalid flow specified`. Close and reopen the dialog.
+* After changing a Lovelace resource, bump `?v=N`; HA caches aggressively.
+* Prove entity work through the WebSocket API (`get_states`,
+  `recorder/statistics_during_period`), not by reading `.storage` files — the WAL
+  can serve a stale snapshot.
