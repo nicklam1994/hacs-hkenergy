@@ -30,6 +30,9 @@ from homeassistant.config_entries import (
 from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
@@ -74,7 +77,19 @@ from .towngas.client import (
     load_cookies,
 )
 from .towngas.const import (
+    CONF_DATA_INTERVAL_HOURS,
+    CONF_KEEPALIVE_MINUTES,
+    DATA_INTERVAL_HOURS,
+    KEEPALIVE_MINUTES,
+    MAX_DATA_INTERVAL_HOURS,
+    MAX_KEEPALIVE_MINUTES,
+    MIN_DATA_INTERVAL_HOURS,
+    MIN_KEEPALIVE_MINUTES,
+)
+from .towngas.const import (
     CONF_PASSWORD as TG_PASSWORD,
+)
+from .towngas.const import (
     CONF_USERNAME as TG_USERNAME,
 )
 
@@ -535,12 +550,21 @@ class HkEnergyConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class HkEnergyOptionsFlow(OptionsFlow):
-    """Tariff options for CLP; nothing to configure for TownGas yet."""
+    """Tariff options for CLP; session scheduling for TownGas.
+
+    TownGas has nothing tariff-shaped to configure (billing tiers live at the
+    utility), but its two intervals are worth owning: the keep-alive cadence
+    decides whether the session renews before it lapses, and the data cadence
+    decides how often the bills are re-read. Leaving the gear icon empty was a
+    dead end for the user.
+    """
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         entry = self.config_entry
+        if entry.data.get(CONF_SERVICE) == SERVICE_TOWNGAS:
+            return await self.async_step_towngas_options(user_input)
         if entry.data.get(CONF_SERVICE) != SERVICE_CLP:
             return self.async_abort(reason="no_options")
 
@@ -592,6 +616,63 @@ class HkEnergyOptionsFlow(OptionsFlow):
             step_id="init",
             data_schema=_build_options_schema(defaults),
             errors=errors,
+        )
+
+    async def async_step_towngas_options(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        entry = self.config_entry
+        current = {**entry.data, **entry.options}
+
+        if user_input is not None:
+            return self.async_create_entry(
+                title="",
+                data={
+                    CONF_KEEPALIVE_MINUTES: int(user_input[CONF_KEEPALIVE_MINUTES]),
+                    CONF_DATA_INTERVAL_HOURS: int(
+                        user_input[CONF_DATA_INTERVAL_HOURS]
+                    ),
+                },
+            )
+
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_KEEPALIVE_MINUTES,
+                    default=int(current.get(CONF_KEEPALIVE_MINUTES, KEEPALIVE_MINUTES)),
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=MIN_KEEPALIVE_MINUTES,
+                        max=MAX_KEEPALIVE_MINUTES,
+                        step=1,
+                        mode=NumberSelectorMode.BOX,
+                        unit_of_measurement="分鐘",
+                    )
+                ),
+                vol.Required(
+                    CONF_DATA_INTERVAL_HOURS,
+                    default=int(
+                        current.get(CONF_DATA_INTERVAL_HOURS, DATA_INTERVAL_HOURS)
+                    ),
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=MIN_DATA_INTERVAL_HOURS,
+                        max=MAX_DATA_INTERVAL_HOURS,
+                        step=1,
+                        mode=NumberSelectorMode.BOX,
+                        unit_of_measurement="小時",
+                    )
+                ),
+            }
+        )
+
+        return self.async_show_form(
+            step_id="towngas_options",
+            data_schema=schema,
+            description_placeholders={
+                "account": str(current.get(CONF_ACCOUNT) or "—"),
+                "username": str(current.get(TG_USERNAME) or "—"),
+            },
         )
 
 

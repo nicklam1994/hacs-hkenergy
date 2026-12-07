@@ -18,6 +18,14 @@ DEFAULT_TIMEOUT = 30
 # that window — 5 minutes means two or three chances per session.
 KEEPALIVE_MINUTES = 5
 
+# Both intervals are settable from the entry's options; these are the defaults.
+CONF_KEEPALIVE_MINUTES = "keepalive_minutes"
+CONF_DATA_INTERVAL_HOURS = "data_interval_hours"
+MIN_KEEPALIVE_MINUTES = 2
+MAX_KEEPALIVE_MINUTES = 15
+MIN_DATA_INTERVAL_HOURS = 1
+MAX_DATA_INTERVAL_HOURS = 24
+
 # Gas use is published monthly; there is no reason to ask for it more often than
 # this. The keep-alive is what runs frequently, not the data read.
 DATA_INTERVAL_HOURS = 6

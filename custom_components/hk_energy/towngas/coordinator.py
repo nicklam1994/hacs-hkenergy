@@ -39,7 +39,13 @@ from .client import (
     load_cookies,
     session_expiry,
 )
-from .const import DATA_INTERVAL_HOURS, DOMAIN, KEEPALIVE_MINUTES
+from .const import (
+    CONF_DATA_INTERVAL_HOURS,
+    CONF_KEEPALIVE_MINUTES,
+    DATA_INTERVAL_HOURS,
+    DOMAIN,
+    KEEPALIVE_MINUTES,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -50,11 +56,17 @@ class TownGasCoordinator(DataUpdateCoordinator[TownGasData]):
     """Keep the session alive, and read the data when it is worth reading."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        self._keepalive_minutes = int(
+            entry.options.get(CONF_KEEPALIVE_MINUTES, KEEPALIVE_MINUTES)
+        )
+        self._data_interval_hours = int(
+            entry.options.get(CONF_DATA_INTERVAL_HOURS, DATA_INTERVAL_HOURS)
+        )
         super().__init__(
             hass,
             _LOGGER,
             name=DOMAIN,
-            update_interval=timedelta(minutes=KEEPALIVE_MINUTES),
+            update_interval=timedelta(minutes=self._keepalive_minutes),
             config_entry=entry,
         )
         self.entry = entry
@@ -122,7 +134,7 @@ class TownGasCoordinator(DataUpdateCoordinator[TownGasData]):
         if self._last_data is None or self._last_data_at is None:
             return True
         age = dt_util.utcnow() - self._last_data_at
-        return age >= timedelta(hours=DATA_INTERVAL_HOURS)
+        return age >= timedelta(hours=self._data_interval_hours)
 
     def _session_dead(self) -> bool:
         """True when the session cookie has passed its expiry.
@@ -145,6 +157,13 @@ class TownGasCoordinator(DataUpdateCoordinator[TownGasData]):
         expiry = session_expiry(self._session.cookie_jar)
         if expiry is not None:
             self._session_expires = expiry
+
+        # Persist renewed cookies straight away. Saving only on a data read meant
+        # a renewal made at 09:00 was still unsaved at a 09:05 restart, so HA
+        # reloaded the previous (now expired) jar and the session was lost even
+        # though nothing had actually gone wrong.
+        if dump_cookies(self._session.cookie_jar) != self._saved_cookies:
+            await self.async_save_session()
 
         if self._session_dead():
             # ConfigEntryAuthFailed, not a bare UpdateFailed: only this one makes

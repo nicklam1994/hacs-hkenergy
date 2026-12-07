@@ -140,6 +140,14 @@
           "access_token": "Update Access Token (optional)",
           "refresh_token": "Update Refresh Token (optional)"
         }
+      },
+      "towngas_options": {
+        "title": "TownGas options",
+        "description": "Account: {account} · Login: {username}\n\n**Keep-alive every** decides how often the session is renewed. The e-service session lasts 20 minutes and only renews once it is close to expiry, so a shorter interval means more chances to renew before it lapses. 5 minutes is a good default.\n\n**Read bills every** decides how often the usage and bill figures are re-read. Gas use is published monthly, so there is no point asking more often than a few hours.",
+        "data": {
+          "keepalive_minutes": "Keep-alive every (minutes)",
+          "data_interval_hours": "Read bills every (hours)"
+        }
       }
     }
   },

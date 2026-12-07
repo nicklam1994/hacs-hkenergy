@@ -140,6 +140,14 @@
           "access_token": "更新 Access Token（可选）",
           "refresh_token": "更新 Refresh Token（可选）"
         }
+      },
+      "towngas_options": {
+        "title": "中华煤气 设置",
+        "description": "帐户：{account} · 登录帐号：{username}\n\n**保活间隔**：每隔多久延续一次 session。eService 的 session 只有 20 分钟，而且要接近到期才会真正续期，所以间隔越短越有机会在失效前续上。默认 5 分钟。\n\n**读取帐单间隔**：每隔多久重新读取用气量与帐单。煤气用量按月公布，几小时读一次已经足够。",
+        "data": {
+          "keepalive_minutes": "保活间隔（分钟）",
+          "data_interval_hours": "读取帐单间隔（小时）"
+        }
       }
     }
   },

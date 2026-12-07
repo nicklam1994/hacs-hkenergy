@@ -140,6 +140,14 @@
           "access_token": "更新 Access Token（可選）",
           "refresh_token": "更新 Refresh Token（可選）"
         }
+      },
+      "towngas_options": {
+        "title": "中華煤氣 設定",
+        "description": "帳戶：{account} · 登入帳號：{username}\n\n**保活間隔**：每隔多久延續一次 session。eService 的 session 只有 20 分鐘，而且要接近到期才會真正續期，所以間隔越短越有機會在失效前續上。預設 5 分鐘。\n\n**讀取帳單間隔**：每隔多久重新讀取用氣量與帳單。煤氣用量按月公佈，幾個鐘讀一次已經足夠。",
+        "data": {
+          "keepalive_minutes": "保活間隔（分鐘）",
+          "data_interval_hours": "讀取帳單間隔（小時）"
+        }
       }
     }
   },
