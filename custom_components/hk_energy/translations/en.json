@@ -18,7 +18,7 @@
       },
       "clp_tokens": {
         "title": "CLP tokens",
-        "description": "\n\nYou can paste the entire copied block containing Access Token and Refresh Token into the multiline box below. The separate fields below can be left empty.",
+        "description": "You can paste the entire copied block containing Access Token and Refresh Token into the multiline box below. The separate fields below can be left empty.",
         "data": {
           "combined_tokens": "Paste All Tokens (One-Click)",
           "access_token": "Access Token (optional if pasted above)",

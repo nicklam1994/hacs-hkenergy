@@ -18,7 +18,7 @@
       },
       "clp_tokens": {
         "title": "中电 Token",
-        "description": "\n\n您可以直接将复制的整段内容（包含 Access Token 和 Refresh Token）粘贴至下方大文本框。下方的单独字段可留空。",
+        "description": "您可以直接将复制的整段内容（包含 Access Token 和 Refresh Token）粘贴至下方大文本框。下方的单独字段可留空。",
         "data": {
           "combined_tokens": "一键粘贴完整 Token 内容",
           "access_token": "Access Token（若已在上方粘贴则可留空）",
