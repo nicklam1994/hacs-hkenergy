@@ -70,7 +70,7 @@ class TownGasBase(CoordinatorEntity[TownGasCoordinator], SensorEntity):
         data = coordinator.data
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name="中華煤氣",
+            name="TownGas",
             manufacturer=MANUFACTURER,
             model="eService 帳戶",
             entry_type=DeviceEntryType.SERVICE,

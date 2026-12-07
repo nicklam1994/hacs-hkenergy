@@ -84,6 +84,10 @@ HOURLY_TASK_INTERVAL = datetime.timedelta(minutes=60)
 
 DOMAIN = CONF_DOMAIN
 
+# Persisted into the config entry the first time the account number is seen, so
+# device_info can show it before the first fetch of a later run.
+CONF_ACCOUNT_NUMBER = "account_number"
+
 
 class FatalAuthError(Exception):
     """Non-recoverable auth error that requires reconfiguration."""
@@ -629,15 +633,42 @@ class CLPSensor(SensorEntity):
         )
         return calc.get("effective_rate")
 
+    async def _async_persist_account_number(self, ca_no: str) -> None:
+        """Store the account number on the entry once, so the device card can
+        show it on later runs without waiting for a fetch."""
+        if not self._entry_id or self.hass is None:
+            return
+        entry = self.hass.config_entries.async_get_entry(self._entry_id)
+        if entry is None or entry.data.get(CONF_ACCOUNT_NUMBER) == ca_no:
+            return
+        self.hass.config_entries.async_update_entry(
+            entry, data={**entry.data, CONF_ACCOUNT_NUMBER: ca_no}
+        )
+        _LOGGER.debug("%s: persisted account number %s", self._name, ca_no)
+
     @property
     def device_info(self) -> DeviceInfo:
-        # entry_type matters: without it HA files this as a physical device, and
-        # a CLP account is a service, not hardware.
+        """Describe the CLP account device.
+
+        HA reads this once, when the entity is first added — before the first
+        fetch has run — so the account number cannot come from `_account_number`
+        alone. It is also persisted into the entry the first time it is seen, and
+        read back here, otherwise the card would be missing it after every
+        reinstall. Wording matches the TownGas device so the two cards read the
+        same way.
+        """
+        account = self._account_number
+        if not account and self.hass is not None and self._entry_id:
+            entry = self.hass.config_entries.async_get_entry(self._entry_id)
+            if entry is not None:
+                account = entry.data.get(CONF_ACCOUNT_NUMBER)
+
         return DeviceInfo(
             identifiers={(DOMAIN, self._attr_unique_id)},
             name=self._name,
-            manufacturer="CLP Power Hong Kong",
-            model="Electricity Account",
+            manufacturer="中華電力有限公司 (CLP Power)",
+            model="電力帳戶",
+            serial_number=str(account) if account else None,
             entry_type=DeviceEntryType.SERVICE,
             configuration_url="https://www.clp.com.hk",
         )
@@ -1260,6 +1291,9 @@ class CLPSensor(SensorEntity):
                 _LOGGER.warning("%s: no active CLP account with a usable account number; will keep retrying.", self._name)
                 self._no_account_warned = True
             return
+
+        if ca_no != self._account_number:
+            await self._async_persist_account_number(ca_no)
 
         self._account_number = ca_no
         self._account = {

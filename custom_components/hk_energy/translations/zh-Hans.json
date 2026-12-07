@@ -142,5 +142,24 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "consumption": {
+        "name": "Consumption"
+      },
+      "projected": {
+        "name": "Projected consumption"
+      },
+      "bill": {
+        "name": "Amount due"
+      },
+      "balance": {
+        "name": "Account balance"
+      },
+      "meter_reading": {
+        "name": "Meter reading"
+      }
+    }
   }
 }
