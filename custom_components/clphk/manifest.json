@@ -1,0 +1,25 @@
+{
+  "version": "1.0.0",
+  "issue_tracker": "https://github.com/nicklam1994/hacs-hkenergy-clp-towngas/issues",
+  "domain": "clphk",
+  "name": "CLPHK",
+  "integration_type": "service",
+  "documentation": "https://github.com/nicklam1994/hacs-hkenergy-clp-towngas",
+  "codeowners": [
+    "@thematrixdev",
+    "@kanshurichard",
+    "@nicklam1994"
+  ],
+  "config_flow": true,
+  "requirements": [
+    "curl_cffi>=0.15.0"
+  ],
+  "loggers": [
+    "clphk"
+  ],
+  "quality_scale": "silver",
+  "iot_class": "cloud_polling",
+  "platforms": [
+    "sensor"
+  ]
+}

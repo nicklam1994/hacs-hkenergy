@@ -1,0 +1,145 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "選擇登入方式",
+        "menu_options": {
+          "tokens": "貼上 Token（推薦）",
+          "credentials": "帳號密碼＋一次性驗證碼"
+        }
+      },
+      "tokens": {
+        "title": "中華電力 (CLP) 身分驗證",
+        "description": "您可以直接將複製的整段內容（包含 Access Token 與 Refresh Token）貼上下方大文字框。下方的個別欄位可留空。",
+        "data": {
+          "combined_tokens": "一鍵貼上完整 Token 內容",
+          "access_token": "Access Token（若已在上方貼上則可留空）",
+          "refresh_token": "Refresh Token（若已在上方貼上則可留空）"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新認證中華電力帳戶",
+        "description": "您的中電登入憑證已過期。請依照以下指引獲取最新 Token 並貼在下方以恢復同步：\n\n1. 登入中電官網並按 F12 打開主控台 (Console)。\n2. 執行 `console.log(\"Access Token:\\n\" + localStorage.getItem(\"act\") + \"\\n\\nRefresh Token:\\n\" + localStorage.getItem(\"rct\"));` 並複製全部輸出。\n3. 直接關閉網頁（切勿點擊登出），貼上下方文字框。",
+        "data": {
+          "combined_tokens": "一鍵貼上完整 Token 內容",
+          "access_token": "Access Token（若已在上方貼上則可留空）",
+          "refresh_token": "Refresh Token（若已在上方貼上則可留空）"
+        }
+      },
+      "options": {
+        "title": "中華電力 (CLP) 選項設定",
+        "description": "自訂電價與費率設定、用電資料同步開關，以及可選的 Token 憑證更新（若無需更新 Token 請留空對應欄位）。",
+        "data": {
+          "name": "整合/裝置名稱",
+          "custom_fixed_rate": "自訂固定電價（港幣/度）",
+          "custom_fuel_cents": "自訂燃料調整費（分/度）",
+          "custom_subsidy": "每期電費補貼/資助扣減（港幣）",
+          "custom_rate_entity": "動態電價實體 ID（可選）",
+          "custom_tier_rates": "自訂各階梯電價（港幣/度，可選）",
+          "custom_tier_limits": "自訂各階梯用電限額（度/雙月，可選）",
+          "get_hourly": "同步每小時用電（能源儀表板必備）",
+          "get_hourly_days": "每小時資料抓取天數（1 或 2 天）",
+          "get_daily": "同步每日官方用電量",
+          "get_estimation": "同步當期用電預估與電費",
+          "get_bill": "同步歷史帳單記錄",
+          "renewable_energy_sensor_enable": "啟用上網電價 (FiT) 可再生能源監測",
+          "combined_tokens": "更新 Token：一鍵貼上完整內容（可選）",
+          "access_token": "更新 Access Token（可選）",
+          "refresh_token": "更新 Refresh Token（可選）"
+        },
+        "data_description": {
+          "name": "自訂此 CLP 裝置名稱及實體前綴。預設值：CLP。",
+          "custom_fixed_rate": "預設 0。填 0 時自動採用中電官方階梯及預估有效電價；若填入數值（如 1.25）則強制按該固定單價計算用電成本。",
+          "custom_fuel_cents": "預設 0。填 0 時每月自動同步中電官方最新公佈的燃料調整費（當前為 47.4 仙）；填入具體數值可手動鎖定費率。",
+          "custom_subsidy": "預設 0。若享有政府電費補貼或節能資助，在此填入每期雙月帳單扣減金額（港幣），預估電費將自動減去此補貼。",
+          "custom_rate_entity": "進階選項。若希望透過外部實體（如 input_number.clp_rate）動態控制每小時電價，可在此填入實體 ID，留空則不使用。",
+          "custom_tier_rates": "預設留空。留空時自動同步中電官方公佈的各階梯最新單價（自適應任意階梯數量）；若需自訂，請輸入逗號分隔的各階梯單價（港幣/度，如：0.945, 1.079, 1.237... 或 1.0, 1.5, 2.0，自適應階梯層數）。",
+          "custom_tier_limits": "預設留空。留空時自動同步中電官方雙月各階梯限額；若需自訂，請輸入逗號分隔的前 N-1 個階梯用電限額（度/雙月，如：400, 600, 800... 或 200, 300），最後一檔階梯將自動作為無上限封頂階梯。",
+          "get_hourly": "Home Assistant 能源儀表板的核心資料來源。獲取每小時用電量並在能源儀表板中繪製精確到小時的用電長條圖。",
+          "get_hourly_days": "每小時歷史資料抓取天數（建議 2 天以保證資料完整連續無間斷）。",
+          "get_daily": "獲取中電官方每日精確電量統計（100% 契合中電官方每日計費數值）。",
+          "get_estimation": "獲取中電官方針對當前帳期的已用電量、預估總用電量及預估總電費。",
+          "get_bill": "獲取過去 14 個月的已出正式帳單記錄及最近一期帳單總金額。",
+          "renewable_energy_sensor_enable": "若您的中電用電帳戶參與了「上網電價 (FiT)」計劃（例如安裝了太陽能光伏或風力發電系統），開啟後將產生專屬的可再生能源發電感測器並接入 HA 能源儀表板。",
+          "combined_tokens": "若無需更新 Token 請留空；若 Token 過期，可在此貼上複製的全部憑證文字。",
+          "access_token": "若已在上方一鍵貼上則留空。支援直接貼上記名 UUID、Bearer 或 Base64 憑證。",
+          "refresh_token": "若已在上方一鍵貼上則留空。用於在 Access Token 過期時自動刷新憑證。"
+        }
+      },
+      "credentials": {
+        "title": "以帳號密碼登入",
+        "description": "輸入 CLP 網上帳戶的登入電郵／電話與密碼。CLP 之後會寄一次性驗證碼到登記電郵。\n\n⚠️ CLP 的閘道（Akamai）目前通常會拒絕非瀏覽器的登入請求。若出現「CLP 封鎖程式化登入」，請改用「貼上 Token」。",
+        "data": {
+          "account": "登入電郵／電話",
+          "password": "密碼"
+        }
+      },
+      "otp": {
+        "title": "輸入一次性驗證碼",
+        "description": "驗證碼已寄到你的登記電郵。",
+        "data": {
+          "code": "六位驗證碼"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "驗證失敗，請檢查 Token 是否有效。",
+      "access_token_invalid": "Access Token 無效，請提供有效憑證。",
+      "access_token_expired": "Access Token 已過期，請重新登入中電網站抓取新憑證。",
+      "token_format_invalid": "無法解析有效 Token，請確認內容同時包含 Access Token 與 Refresh Token。",
+      "akamai_blocked": "中電 Akamai 安全防護暫時攔截了請求，請稍後再試。",
+      "cannot_connect": "無法連接至中電 API，請檢查網路連線。",
+      "clp_blocked": "CLP 封鎖了程式化登入（Akamai／LR access_token 檢查）。這不是密碼錯誤 —— 請改用「貼上 Token」方式。",
+      "credentials_incomplete": "請填寫登入名稱與密碼",
+      "invalid_otp": "驗證碼不正確或已過期",
+      "unknown": "未預期的錯誤，請查看日誌"
+    },
+    "abort": {
+      "reauth_successful": "重新認證成功！用電數據已恢復同步。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "中華電力 (CLP) 整合設定",
+        "description": "自訂電價與費率設定、用電資料同步開關，以及可選的 Token 憑證更新（若不更新 Token 請直接留空）。",
+        "data": {
+          "name": "整合/裝置名稱",
+          "custom_fixed_rate": "自訂固定電價（港幣/度）",
+          "custom_fuel_cents": "自訂燃料調整費（分/度）",
+          "custom_subsidy": "每期電費補貼/資助扣減（港幣）",
+          "custom_rate_entity": "動態電價實體 ID（可選）",
+          "custom_tier_rates": "自訂各階梯電價（港幣/度，可選）",
+          "custom_tier_limits": "自訂各階梯用電限額（度/雙月，可選）",
+          "get_hourly": "同步每小時用電（能源儀表板必備）",
+          "get_hourly_days": "每小時資料抓取天數（1 或 2 天）",
+          "get_daily": "同步每日官方用電量",
+          "get_estimation": "同步當期用電預估與電費",
+          "get_bill": "同步歷史帳單記錄",
+          "renewable_energy_sensor_enable": "啟用上網電價 (FiT) 可再生能源監測",
+          "combined_tokens": "更新 Token：一鍵貼上完整內容（可選）",
+          "access_token": "更新 Access Token（可選）",
+          "refresh_token": "更新 Refresh Token（可選）"
+        },
+        "data_description": {
+          "name": "自訂此 CLP 裝置名稱及實體前綴。預設值：CLP。",
+          "custom_fixed_rate": "預設 0。填 0 時自動採用中電官方階梯及預估有效電價；若填入數值（如 1.25）則強制按該固定單價計算用電成本。",
+          "custom_fuel_cents": "預設 0。填 0 時每月自動同步中電官方最新公佈的燃料調整費（當前為 47.4 仙）；填入具體數值可手動鎖定費率。",
+          "custom_subsidy": "預設 0。若享有政府電費補貼或節能資助，在此填入每期雙月帳單扣減金額（港幣），預估電費將自動減去此補貼。",
+          "custom_rate_entity": "進階選項。若希望透過外部實體（如 input_number.clp_rate）動態控制每小時電價，可在此填入實體 ID，留空則不使用。",
+          "custom_tier_rates": "預設留空。留空時自動同步中電官方公佈的各階梯最新單價（自適應任意階梯數量）；若需自訂，請輸入逗號分隔的各階梯單價（港幣/度，如：0.945, 1.079, 1.237... 或 1.0, 1.5, 2.0，自適應階梯層數）。",
+          "custom_tier_limits": "預設留空。留空時自動同步中電官方雙月各階梯限額；若需自訂，請輸入逗號分隔的前 N-1 個階梯用電限額（度/雙月，如：400, 600, 800... 或 200, 300），最後一檔階梯將自動作為無上限封頂階梯。",
+          "get_hourly": "Home Assistant 能源儀表板的核心資料來源。獲取每小時用電量並在能源儀表板中繪製精確到小時的用電長條圖。",
+          "get_hourly_days": "每小時歷史資料抓取天數（建議 2 天以保證資料完整連續無間斷）。",
+          "get_daily": "獲取中電官方每日精確電量統計（100% 契合中電官方每日計費數值）。",
+          "get_estimation": "獲取中電官方針對當前帳期的已用電量、預估總用電量及預估總電費。",
+          "get_bill": "獲取過去 14 個月的已出正式帳單記錄及最近一期帳單總金額。",
+          "renewable_energy_sensor_enable": "若您的中電用電帳戶參與了「上網電價 (FiT)」計劃（例如安裝了太陽能光伏或風力發電系統），開啟後將產生專屬的可再生能源發電感測器並接入 HA 能源儀表板。",
+          "combined_tokens": "若無需更新 Token 請留空；若 Token 過期，可在此貼上複製的全部憑證文字。",
+          "access_token": "若已在上方一鍵貼上則留空。支援直接貼上記名 UUID、Bearer 或 Base64 憑證。",
+          "refresh_token": "若已在上方一鍵貼上則留空。用於在 Access Token 過期時自動刷新憑證。"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "domain": "towngas",
+  "name": "TownGas",
+  "documentation": "https://github.com/nicklam1994/hacs-hkenergy-clp-towngas",
+  "issue_tracker": "https://github.com/nicklam1994/hacs-hkenergy-clp-towngas/issues",
+  "config_flow": true,
+  "codeowners": [
+    "@thematrixdev",
+    "@nicklam1994"
+  ],
+  "iot_class": "cloud_polling",
+  "integration_type": "service",
+  "loggers": [
+    "towngas"
+  ]
+}
