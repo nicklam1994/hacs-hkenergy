@@ -222,6 +222,9 @@ class TownGasConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="cookies",
             data_schema=vol.Schema({vol.Required("cookies"): str}),
             errors=errors,
+            # The site address lives in the code, not the translation: hassfest
+            # rejects URLs inside strings.json.
+            description_placeholders={"site": "https://eservice.towngas.com"},
         )
 
     async def async_step_otp(

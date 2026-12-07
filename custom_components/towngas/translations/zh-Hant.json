@@ -25,7 +25,7 @@
       },
       "cookies": {
         "title": "貼上瀏覽器 Cookie",
-        "description": "不想把密碼交給 HA 的話可以用這個。\n\n1. 用瀏覽器登入 https://eservice.towngas.com\n2. 按 F12 → Console，貼上並執行：\n   `document.cookie.split('; ').join('; ')`\n3. 把輸出整段貼到下面（必須包含 `eService.Frontend.Cookie`）。\n\n⚠️ 網站 session 只有 20 分鐘，貼完要立即按提交。",
+        "description": "不想把密碼交給 HA 的話可以用這個。\n\n1. 用瀏覽器登入 {site}\n2. 按 F12 → Console，貼上並執行：\n   `document.cookie.split('; ').join('; ')`\n3. 把輸出整段貼到下面（必須包含 `eService.Frontend.Cookie`）。\n\n⚠️ 網站 session 只有 20 分鐘，貼完要立即按提交。",
         "data": {
           "cookies": "Cookie 字串"
         }

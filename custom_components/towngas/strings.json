@@ -25,7 +25,7 @@
       },
       "cookies": {
         "title": "Paste browser cookies",
-        "description": "For users who would rather not give Home Assistant their password.\n\n1. Sign in at https://eservice.towngas.com in a browser\n2. Press F12 -> Console and run:\n   `document.cookie`\n3. Paste the whole output below (it must include `eService.Frontend.Cookie`).\n\nWarning: the session only lives 20 minutes, so submit straight after copying.",
+        "description": "For users who would rather not give Home Assistant their password.\n\n1. Sign in at {site} in a browser\n2. Press F12 -> Console and run:\n   `document.cookie`\n3. Paste the whole output below (it must include `eService.Frontend.Cookie`).\n\nWarning: the session only lives 20 minutes, so submit straight after copying.",
         "data": {
           "cookies": "Cookie string"
         }
