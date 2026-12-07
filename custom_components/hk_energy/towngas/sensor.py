@@ -8,9 +8,15 @@ Five figures, each one a number the e-service actually publishes:
   balance        帳戶結餘 (HK$)
   meter_reading  最新錶讀數
 
-No `device_class` on the gas sensors: HA's GAS class is *volume* (m³/ft³/CCF/L)
-and TownGas bills in megajoules, which HA rejects for that class. The upstream
-component paired GAS with MJ and would now fail validation.
+No `device_class` on the consumption sensors: HA's GAS class is *volume*
+(m³/ft³/CCF/L) and TownGas bills in megajoules, which HA rejects for that class.
+The upstream component paired GAS with MJ and would now fail validation.
+
+`meter_reading` is the exception, because the meter counter is a volume meter and
+Home Assistant's Energy dashboard only accepts gas in volume units. TownGas states
+that one meter unit is 48 MJ of gas, and that is the unit the counter counts in;
+HA calls that unit m³. The figure is therefore the meter's own reading, not a
+separately measured volume — no MJ→m³ conversion is invented here.
 
 `state_class` is MEASUREMENT rather than TOTAL: a monthly consumption figure is
 a reading, not a monotonic counter, and TOTAL would make HA try to treat drops
@@ -27,7 +33,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CURRENCY_DOLLAR
+from homeassistant.const import CURRENCY_DOLLAR, UnitOfVolume
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -207,10 +213,17 @@ class TownGasBalanceSensor(TownGasBase):
 
 
 class TownGasMeterSensor(TownGasBase):
-    """Latest meter reading in the meter's own units."""
+    """Latest meter reading — a cumulative volume counter.
+
+    This is the one TownGas figure the Energy dashboard can take: a monotonic
+    counter in a volume unit. Monthly MJ consumption cannot go there, because
+    Home Assistant's gas device class is volume-only.
+    """
 
     _attr_translation_key = "meter_reading"
-    _attr_icon = "mdi:gauge"
+    _attr_icon = "mdi:meter-gas"
+    _attr_device_class = SensorDeviceClass.GAS
+    _attr_native_unit_of_measurement = UnitOfVolume.CUBIC_METERS
     _attr_state_class = SensorStateClass.TOTAL_INCREASING
 
     def __init__(self, coordinator: TownGasCoordinator, entry: ConfigEntry) -> None:

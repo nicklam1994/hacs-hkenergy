@@ -111,8 +111,22 @@ already references, and renaming it would orphan the history.
 
 ## Energy Dashboard
 
-Add CLP straight away: **Settings → Dashboards → Energy → Add consumption →
-`clphk:main_hourly_energy`, cost `clphk:main_hourly_cost`.**
+**Electricity:** Settings → Dashboards → Energy → Add consumption →
+`clphk:main_hourly_energy`, cost `clphk:main_hourly_cost`.
+
+**Gas:** add `sensor.towngas_meter_reading` as a gas source. It is the meter
+counter — a monotonic volume figure — which is the only shape Home Assistant's
+Energy dashboard accepts for gas (the gas device class is volume-only: m³, ft³,
+CCF, L). TownGas's monthly MJ figures cannot go there.
+
+> **On the m³ label:** TownGas states that one unit on the meter is 48 MJ of gas,
+> and the counter counts those units. Home Assistant calls that unit m³. The
+> number shown is therefore the meter's own reading; no MJ→m³ conversion is
+> invented here, and the figure is not an independently measured volume.
+>
+> Gas **cost** is not available in the dashboard: TownGas bills in tiers per MJ
+> with a monthly standing charge, so there is no per-m³ price to hand Home
+> Assistant, and no cumulative cost counter to chart.
 
 ## Service
 
