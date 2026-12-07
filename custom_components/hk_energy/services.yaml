@@ -1,0 +1,8 @@
+refresh_clp_tariff:
+  name: Refresh CLP tariff
+  description: >-
+    Re-fetch the official CLP residential tariff (tiered rates, fuel clause
+    adjustment and rebates) and refresh every CLP entity immediately. Use this
+    when CLP announces a tariff change and you do not want to wait for the next
+    scheduled refresh.
+  fields: {}

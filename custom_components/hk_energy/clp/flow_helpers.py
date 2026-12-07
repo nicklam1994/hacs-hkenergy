@@ -28,7 +28,7 @@ from homeassistant.helpers.selector import (
     TextSelectorConfig,
 )
 
-from .clp_login import (
+from .login import (
     ClpLoginBlocked,
     ClpLoginClient,
     ClpLoginError,

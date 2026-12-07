@@ -240,7 +240,14 @@ class TownGasClient:
             raise TownGasAuthError("帳戶清單被拒（session 失效）")
         accounts = self._json(body)
         if not isinstance(accounts, list) or not accounts:
-            raise TownGasError(f"帳戶清單為空：{body[:120]}")
+            # A dead session answers this call with an empty array, not an error
+            # and not a 400 — measured: after the 20-minute session lapses, the
+            # response is a plain `[]`. Classifying that as a generic failure made
+            # the entry sit in setup_retry forever, so every entity disappeared and
+            # the owner was never told to re-authenticate.
+            raise TownGasAuthError(
+                f"帳戶清單為空，session 應已失效：{body[:120]}"
+            )
         account = str(accounts[0])
 
         data = TownGasData(account=account)

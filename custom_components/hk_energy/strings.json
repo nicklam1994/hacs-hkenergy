@@ -1,0 +1,146 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HK Energy",
+        "description": "Choose which utility to set up. Each one gets its own device and entities; you can add the other later.",
+        "menu_options": {
+          "clp": "CLP (中電) — electricity",
+          "towngas": "TownGas (中華煤氣) — gas"
+        }
+      },
+      "clp": {
+        "title": "CLP — how do you want to sign in?",
+        "menu_options": {
+          "clp_tokens": "Paste tokens (recommended)",
+          "clp_credentials": "Account, password & one-time code"
+        }
+      },
+      "clp_tokens": {
+        "title": "CLP tokens",
+        "description": "\n\nYou can paste the entire copied block containing Access Token and Refresh Token into the multiline box below. The separate fields below can be left empty.",
+        "data": {
+          "combined_tokens": "Paste All Tokens (One-Click)",
+          "access_token": "Access Token (optional if pasted above)",
+          "refresh_token": "Refresh Token (optional if pasted above)"
+        }
+      },
+      "clp_credentials": {
+        "title": "CLP account and password",
+        "description": "Enter the email/phone and password of your CLP online account.\n\n⚠️ CLP's gateway (Akamai) normally refuses login calls that do not come from a real browser. If you see \"CLP blocked the programmatic login\", use Paste tokens instead.",
+        "data": {
+          "account": "Login email / phone",
+          "password": "Password"
+        }
+      },
+      "clp_otp": {
+        "title": "One-time code",
+        "description": "A code has been sent to {email} and is valid for {minutes} minutes.",
+        "data": {
+          "code": "6-digit code"
+        }
+      },
+      "clp_options": {
+        "title": "CLP options",
+        "description": "Configure electricity tariff & price settings, data sync preferences, and optional token updates (leave blank to keep current credentials unchanged).",
+        "data": {
+          "name": "Integration/Device Name",
+          "custom_fixed_rate": "Custom Fixed Price (HKD/kWh)",
+          "custom_fuel_cents": "Custom Fuel Clause Adjustment (cents/kWh)",
+          "custom_subsidy": "Bi-monthly Subsidy / Discount (HKD)",
+          "custom_rate_entity": "Custom Tariff Rate Entity ID (optional)",
+          "custom_tier_rates": "Custom Tier Rates (HKD/kWh)",
+          "custom_tier_limits": "Custom Tier Limits (kWh)",
+          "get_hourly": "Sync Hourly Usage (Energy Dashboard)",
+          "get_hourly_days": "Days of Hourly Data to Fetch (1 or 2)",
+          "get_daily": "Sync Daily Official Consumption",
+          "get_estimation": "Sync Current Period Usage & Cost Estimation",
+          "get_bill": "Sync Historical Bill Records",
+          "renewable_energy_sensor_enable": "Enable Feed-in Tariff (FiT) Renewable Energy",
+          "combined_tokens": "Update Tokens: Paste All (optional)",
+          "access_token": "Update Access Token (optional)",
+          "refresh_token": "Update Refresh Token (optional)"
+        }
+      },
+      "towngas": {
+        "title": "TownGas — how do you want to sign in?",
+        "menu_options": {
+          "towngas_credentials": "Account, password & one-time code",
+          "towngas_cookies": "Paste browser cookies (no password)"
+        }
+      },
+      "towngas_credentials": {
+        "title": "TownGas eService account",
+        "description": "Enter your TownGas eService username and password.\n\nThe site emails a one-time code on every new login; the next step asks for it. Credentials are stored in the config entry, never in YAML.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      },
+      "towngas_otp": {
+        "title": "One-time code",
+        "description": "A code was sent to {email} and is valid for {minutes} minutes.\n\nCheck the inbox (and the spam folder).",
+        "data": {
+          "code": "6-digit code"
+        }
+      },
+      "towngas_cookies": {
+        "title": "Paste browser cookies",
+        "description": "For users who would rather not give Home Assistant their password.\n\n1. Sign in at {site} in a browser\n2. Press F12 -> Console and run `document.cookie`\n3. Paste the whole output below (it must include `eService.Frontend.Cookie`).\n\nThe session only lives 20 minutes, so submit straight after copying.",
+        "data": {
+          "cookies": "Cookie string"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate"
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid username or password",
+      "cannot_connect": "Unable to reach the service",
+      "unknown": "Unexpected error, check the log",
+      "token_format_invalid": "That does not look like a token — paste the whole block",
+      "access_token_invalid": "CLP rejected the access token",
+      "access_token_expired": "The access token has expired; paste a fresh pair",
+      "akamai_blocked": "CLP's gateway blocked the request",
+      "clp_blocked": "CLP blocked the programmatic login (Akamai / LR access_token gate). This is not a wrong password — use Paste tokens instead.",
+      "credentials_incomplete": "Fill in both the login name and the password",
+      "invalid_otp": "The code is wrong or has expired",
+      "otp_send_failed": "Could not send the code (daily limit may be reached; retry tomorrow)",
+      "cookie_missing_session": "No eService.Frontend.Cookie found — paste the cookies for eservice.towngas.com while still signed in",
+      "cookie_invalid": "Those cookies have expired or you are signed out; grab a fresh set"
+    },
+    "abort": {
+      "already_configured": "This account is already configured",
+      "reauth_successful": "Re-authentication successful",
+      "reauth_failed": "Re-authentication failed; remove and re-add the integration",
+      "no_options": "This service has no options"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "CLP Integration Options",
+        "description": "Configure electricity tariff & price settings, data sync preferences, and optional token updates (leave blank to keep current credentials unchanged).",
+        "data": {
+          "name": "Integration/Device Name",
+          "custom_fixed_rate": "Custom Fixed Price (HKD/kWh)",
+          "custom_fuel_cents": "Custom Fuel Clause Adjustment (cents/kWh)",
+          "custom_subsidy": "Bi-monthly Subsidy / Discount (HKD)",
+          "custom_rate_entity": "Custom Tariff Rate Entity ID (optional)",
+          "custom_tier_rates": "Custom Tier Rates (HKD/kWh)",
+          "custom_tier_limits": "Custom Tier Limits (kWh)",
+          "get_hourly": "Sync Hourly Usage (Energy Dashboard)",
+          "get_hourly_days": "Days of Hourly Data to Fetch (1 or 2)",
+          "get_daily": "Sync Daily Official Consumption",
+          "get_estimation": "Sync Current Period Usage & Cost Estimation",
+          "get_bill": "Sync Historical Bill Records",
+          "renewable_energy_sensor_enable": "Enable Feed-in Tariff (FiT) Renewable Energy",
+          "combined_tokens": "Update Tokens: Paste All (optional)",
+          "access_token": "Update Access Token (optional)",
+          "refresh_token": "Update Refresh Token (optional)"
+        }
+      }
+    }
+  }
+}

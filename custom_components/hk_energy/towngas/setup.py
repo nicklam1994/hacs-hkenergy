@@ -1,4 +1,4 @@
-"""Set up the TownGas integration."""
+"""Set up the TownGas half of HK Energy."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 
-from .client import TownGasAuthError
+from ..const import DOMAIN as INTEGRATION_DOMAIN
 from .const import DOMAIN
 from .coordinator import TownGasCoordinator
 
@@ -35,6 +35,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await coordinator.async_close_session()
         raise ConfigEntryNotReady(f"TownGas 首次讀取失敗：{err}") from err
 
+    # Kept in both buckets: `towngas` is what the coordinator and its entities
+    # look at, `hk_energy` is what the platform dispatcher can see at a glance.
+    hass.data.setdefault(INTEGRATION_DOMAIN, {})[entry.entry_id] = coordinator
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
@@ -55,4 +58,5 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         )
         if coordinator is not None:
             await coordinator.async_close_session()
+        hass.data.get(INTEGRATION_DOMAIN, {}).pop(entry.entry_id, None)
     return unloaded

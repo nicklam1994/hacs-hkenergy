@@ -153,15 +153,27 @@ class ClpLoginClient:
         raise ClpLoginError(f"驗證失敗：{body[:140]}")
 
     async def async_login_password(self, account: str, password: str) -> tuple[str, str]:
-        """One-shot password login, for accounts CLP does not challenge."""
+        """One-shot password login, for accounts CLP does not challenge.
+
+        Raises ClpLoginOtpRequired when CLP answers with a challenge id instead of
+        tokens, so the caller can fall through to the code step rather than
+        mis-report a successful password as a failure.
+        """
         status, body = await self._post(
             PASSWORD_LOGIN, {"loginName": account, "password": password}
         )
         if _looks_blocked(status, body):
             raise ClpLoginBlocked(f"CLP 拒絕程式化登入（HTTP {status}）")
-        tokens = self._tokens_from(_json(body))
+        payload = _json(body)
+        tokens = self._tokens_from(payload)
         if tokens:
             return tokens
+        data = payload.get("data")
+        challenge = payload.get("guid")
+        if not challenge and isinstance(data, dict):
+            challenge = data.get("guid")
+        if challenge:
+            raise ClpLoginOtpRequired(str(challenge))
         raise ClpLoginError(f"登入失敗：{body[:140]}")
 
     @staticmethod

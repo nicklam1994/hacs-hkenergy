@@ -1,0 +1,146 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "香港能源",
+        "description": "選擇要設定的公用事業。每個服務各自有裝置與實體，之後可以再加入另一個。",
+        "menu_options": {
+          "clp": "CLP 中電 — 電力",
+          "towngas": "TownGas 中華煤氣 — 燃氣"
+        }
+      },
+      "clp": {
+        "title": "中電 — 選擇登入方式",
+        "menu_options": {
+          "clp_tokens": "貼上 Token（推薦）",
+          "clp_credentials": "帳號密碼＋一次性驗證碼"
+        }
+      },
+      "clp_tokens": {
+        "title": "中電 Token",
+        "description": "\n\n您可以直接將複製的整段內容（包含 Access Token 與 Refresh Token）貼上下方大文字框。下方的個別欄位可留空。",
+        "data": {
+          "combined_tokens": "一鍵貼上完整 Token 內容",
+          "access_token": "Access Token（若已在上方貼上則可留空）",
+          "refresh_token": "Refresh Token（若已在上方貼上則可留空）"
+        }
+      },
+      "clp_credentials": {
+        "title": "中電帳號與密碼",
+        "description": "輸入 CLP 網上帳戶的登入電郵／電話與密碼。\n\n⚠️ CLP 的閘道（Akamai）通常會拒絕非瀏覽器的登入請求。若見到「CLP 封鎖了程式化登入」，請改用「貼上 Token」。",
+        "data": {
+          "account": "登入電郵／電話",
+          "password": "密碼"
+        }
+      },
+      "clp_otp": {
+        "title": "一次性驗證碼",
+        "description": "驗證碼已寄到 {email}，{minutes} 分鐘內有效。",
+        "data": {
+          "code": "六位驗證碼"
+        }
+      },
+      "clp_options": {
+        "title": "中電設定",
+        "description": "自訂電價與費率設定、用電資料同步開關，以及可選的 Token 憑證更新（若無需更新 Token 請留空對應欄位）。",
+        "data": {
+          "name": "整合/裝置名稱",
+          "custom_fixed_rate": "自訂固定電價（港幣/度）",
+          "custom_fuel_cents": "自訂燃料調整費（分/度）",
+          "custom_subsidy": "每期電費補貼/資助扣減（港幣）",
+          "custom_rate_entity": "動態電價實體 ID（可選）",
+          "custom_tier_rates": "自訂各階梯電價（港幣/度，可選）",
+          "custom_tier_limits": "自訂各階梯用電限額（度/雙月，可選）",
+          "get_hourly": "同步每小時用電（能源儀表板必備）",
+          "get_hourly_days": "每小時資料抓取天數（1 或 2 天）",
+          "get_daily": "同步每日官方用電量",
+          "get_estimation": "同步當期用電預估與電費",
+          "get_bill": "同步歷史帳單記錄",
+          "renewable_energy_sensor_enable": "啟用上網電價 (FiT) 可再生能源監測",
+          "combined_tokens": "更新 Token：一鍵貼上完整內容（可選）",
+          "access_token": "更新 Access Token（可選）",
+          "refresh_token": "更新 Refresh Token（可選）"
+        }
+      },
+      "towngas": {
+        "title": "中華煤氣 — 選擇登入方式",
+        "menu_options": {
+          "towngas_credentials": "帳號密碼＋一次性驗證碼",
+          "towngas_cookies": "貼上瀏覽器 Cookie（免密碼）"
+        }
+      },
+      "towngas_credentials": {
+        "title": "中華煤氣 eService 帳戶",
+        "description": "輸入 TownGas eService 的登入名稱與密碼。\n\n網站每次新登入都會寄一次性驗證碼到你登記的電郵，下一步會請你輸入。憑證只存在 HA 的整合設定，不會寫入 YAML。",
+        "data": {
+          "username": "登入名稱",
+          "password": "密碼"
+        }
+      },
+      "towngas_otp": {
+        "title": "一次性驗證碼",
+        "description": "驗證碼已寄到 {email}，{minutes} 分鐘內有效。\n\n請檢查收件匣（也看看垃圾郵件）。",
+        "data": {
+          "code": "六位驗證碼"
+        }
+      },
+      "towngas_cookies": {
+        "title": "貼上瀏覽器 Cookie",
+        "description": "不想把密碼交給 HA 的話可以用這個。\n\n1. 用瀏覽器登入 {site}\n2. 按 F12 → Console，執行 `document.cookie`\n3. 把輸出整段貼到下面（必須包含 `eService.Frontend.Cookie`）。\n\n網站 session 只有 20 分鐘，貼完要立即按提交。",
+        "data": {
+          "cookies": "Cookie 字串"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新驗證"
+      }
+    },
+    "error": {
+      "invalid_auth": "登入名稱或密碼不正確",
+      "cannot_connect": "無法連線到該服務",
+      "unknown": "未預期的錯誤，請查看日誌",
+      "token_format_invalid": "格式不像 token —— 請貼上完整那段",
+      "access_token_invalid": "CLP 拒絕了 access token",
+      "access_token_expired": "access token 已過期，請貼上新的一對",
+      "akamai_blocked": "CLP 閘道封鎖了這個請求",
+      "clp_blocked": "CLP 封鎖了程式化登入（Akamai／LR access_token 檢查）。這不是密碼錯誤 —— 請改用「貼上 Token」。",
+      "credentials_incomplete": "請填寫登入名稱與密碼",
+      "invalid_otp": "驗證碼不正確或已過期",
+      "otp_send_failed": "無法寄出驗證碼（可能已達今日次數上限，請明日再試）",
+      "cookie_missing_session": "找不到 eService.Frontend.Cookie —— 請確認貼上的是 eservice.towngas.com 的 cookie，而且仍在登入狀態",
+      "cookie_invalid": "這組 cookie 已失效（過期或已登出），請重新取得"
+    },
+    "abort": {
+      "already_configured": "此帳戶已經加入",
+      "reauth_successful": "重新驗證成功",
+      "reauth_failed": "重新驗證失敗，請刪除後重新加入",
+      "no_options": "此服務沒有可設定的選項"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "中華電力 (CLP) 整合設定",
+        "description": "自訂電價與費率設定、用電資料同步開關，以及可選的 Token 憑證更新（若不更新 Token 請直接留空）。",
+        "data": {
+          "name": "整合/裝置名稱",
+          "custom_fixed_rate": "自訂固定電價（港幣/度）",
+          "custom_fuel_cents": "自訂燃料調整費（分/度）",
+          "custom_subsidy": "每期電費補貼/資助扣減（港幣）",
+          "custom_rate_entity": "動態電價實體 ID（可選）",
+          "custom_tier_rates": "自訂各階梯電價（港幣/度，可選）",
+          "custom_tier_limits": "自訂各階梯用電限額（度/雙月，可選）",
+          "get_hourly": "同步每小時用電（能源儀表板必備）",
+          "get_hourly_days": "每小時資料抓取天數（1 或 2 天）",
+          "get_daily": "同步每日官方用電量",
+          "get_estimation": "同步當期用電預估與電費",
+          "get_bill": "同步歷史帳單記錄",
+          "renewable_energy_sensor_enable": "啟用上網電價 (FiT) 可再生能源監測",
+          "combined_tokens": "更新 Token：一鍵貼上完整內容（可選）",
+          "access_token": "更新 Access Token（可選）",
+          "refresh_token": "更新 Refresh Token（可選）"
+        }
+      }
+    }
+  }
+}

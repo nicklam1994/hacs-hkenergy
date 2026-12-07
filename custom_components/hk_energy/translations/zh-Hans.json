@@ -1,0 +1,146 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "香港能源",
+        "description": "选择要设置的公用事业。每个服务各有自己的设备与实体，之后可以再加入另一个。",
+        "menu_options": {
+          "clp": "CLP 中电 — 电力",
+          "towngas": "TownGas 中华煤气 — 燃气"
+        }
+      },
+      "clp": {
+        "title": "中电 — 选择登录方式",
+        "menu_options": {
+          "clp_tokens": "粘贴 Token（推荐）",
+          "clp_credentials": "账号密码＋一次性验证码"
+        }
+      },
+      "clp_tokens": {
+        "title": "中电 Token",
+        "description": "\n\n您可以直接将复制的整段内容（包含 Access Token 和 Refresh Token）粘贴至下方大文本框。下方的单独字段可留空。",
+        "data": {
+          "combined_tokens": "一键粘贴完整 Token 内容",
+          "access_token": "Access Token（若已在上方粘贴则可留空）",
+          "refresh_token": "Refresh Token（若已在上方粘贴则可留空）"
+        }
+      },
+      "clp_credentials": {
+        "title": "中电账号与密码",
+        "description": "输入 CLP 网上账户的登录电邮／电话与密码。\n\n⚠️ CLP 的网关（Akamai）通常会拒绝非浏览器的登录请求。若见到「CLP 封锁了程序化登录」，请改用「粘贴 Token」。",
+        "data": {
+          "account": "登录电邮／电话",
+          "password": "密码"
+        }
+      },
+      "clp_otp": {
+        "title": "一次性验证码",
+        "description": "验证码已寄到 {email}，{minutes} 分钟内有效。",
+        "data": {
+          "code": "六位验证码"
+        }
+      },
+      "clp_options": {
+        "title": "中电设置",
+        "description": "自定义电价与费率设置、用电数据同步开关，以及可选的 Token 凭证更新（若不更新 Token 请留空对应字段）。",
+        "data": {
+          "name": "集成/设备名称",
+          "custom_fixed_rate": "自定义固定电价（港币/度）",
+          "custom_fuel_cents": "自定义燃料调整费（分/度）",
+          "custom_subsidy": "每期电费补贴/资助扣减（港币）",
+          "custom_rate_entity": "动态电价实体 ID（可选）",
+          "custom_tier_rates": "自定义各阶梯电价（港币/度，可选）",
+          "custom_tier_limits": "自定义各阶梯用电限额（度/双月，可选）",
+          "get_hourly": "同步每小时用电（能源面板必备）",
+          "get_hourly_days": "每小时数据抓取天数（1 或 2 天）",
+          "get_daily": "同步每日官方用电量",
+          "get_estimation": "同步当期用电预估与电费",
+          "get_bill": "同步历史账单记录",
+          "renewable_energy_sensor_enable": "启用上网电价 (FiT) 可再生能源监测",
+          "combined_tokens": "更新 Token：一键粘贴完整内容（可选）",
+          "access_token": "更新 Access Token（可选）",
+          "refresh_token": "更新 Refresh Token（可选）"
+        }
+      },
+      "towngas": {
+        "title": "中华煤气 — 选择登录方式",
+        "menu_options": {
+          "towngas_credentials": "账号密码＋一次性验证码",
+          "towngas_cookies": "粘贴浏览器 Cookie（免密码）"
+        }
+      },
+      "towngas_credentials": {
+        "title": "中华煤气 eService 账户",
+        "description": "输入 TownGas eService 的登录名称与密码。\n\n网站每次新登录都会寄一次性验证码到你登记的邮箱，下一步会请你输入。凭证只存在 HA 的集成设置，不会写入 YAML。",
+        "data": {
+          "username": "登入名稱",
+          "password": "密碼"
+        }
+      },
+      "towngas_otp": {
+        "title": "一次性验证码",
+        "description": "验证码已寄到 {email}，{minutes} 分钟内有效。\n\n请检查收件箱（也看看垃圾邮件）。",
+        "data": {
+          "code": "六位验证码"
+        }
+      },
+      "towngas_cookies": {
+        "title": "粘贴浏览器 Cookie",
+        "description": "不想把密码交给 HA 的话可以用这个。\n\n1. 用浏览器登录 {site}\n2. 按 F12 → Console，执行 `document.cookie`\n3. 把输出整段贴到下面（必须包含 `eService.Frontend.Cookie`）。\n\n网站 session 只有 20 分钟，贴完要立即按提交。",
+        "data": {
+          "cookies": "Cookie 字符串"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新验证"
+      }
+    },
+    "error": {
+      "invalid_auth": "登录名称或密码不正确",
+      "cannot_connect": "无法连接到该服务",
+      "unknown": "未预期的错误，请查看日志",
+      "token_format_invalid": "格式不像 token —— 请粘贴完整那段",
+      "access_token_invalid": "CLP 拒绝了 access token",
+      "access_token_expired": "access token 已过期，请粘贴新的一对",
+      "akamai_blocked": "CLP 网关封锁了这个请求",
+      "clp_blocked": "CLP 封锁了程序化登录（Akamai／LR access_token 检查）。这不是密码错误 —— 请改用「粘贴 Token」。",
+      "credentials_incomplete": "请填写登录名称与密码",
+      "invalid_otp": "验证码不正确或已过期",
+      "otp_send_failed": "无法寄出验证码（可能已达今日次数上限，请明日再试）",
+      "cookie_missing_session": "找不到 eService.Frontend.Cookie —— 请确认粘贴的是 eservice.towngas.com 的 cookie，而且仍在登录状态",
+      "cookie_invalid": "这组 cookie 已失效（过期或已登出），请重新获取"
+    },
+    "abort": {
+      "already_configured": "此账户已经加入",
+      "reauth_successful": "重新验证成功",
+      "reauth_failed": "重新验证失败，请删除后重新加入",
+      "no_options": "此服务没有可设置的选项"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "中华电力 (CLP) 集成配置",
+        "description": "自定义电价与费率设置、用电数据同步开关，以及可选的 Token 凭证更新（若不更新 Token 请直接留空）。",
+        "data": {
+          "name": "集成/设备名称",
+          "custom_fixed_rate": "自定义固定电价（港币/度）",
+          "custom_fuel_cents": "自定义燃料调整费（分/度）",
+          "custom_subsidy": "每期电费补贴/资助扣减（港币）",
+          "custom_rate_entity": "动态电价实体 ID（可选）",
+          "custom_tier_rates": "自定义各阶梯电价（港币/度，可选）",
+          "custom_tier_limits": "自定义各阶梯用电限额（度/双月，可选）",
+          "get_hourly": "同步每小时用电数据（推荐开启）",
+          "get_hourly_days": "每小时数据抓取天数（1 或 2 天）",
+          "get_daily": "同步每日官方电量与费用（推荐开启）",
+          "get_estimation": "同步当期用电预估与电费（推荐开启）",
+          "get_bill": "同步历史账单记录（推荐开启）",
+          "renewable_energy_sensor_enable": "启用上网电价 (FiT) 可再生能源监测",
+          "combined_tokens": "更新 Token：一键粘贴完整内容（可选）",
+          "access_token": "更新 Access Token（可选）",
+          "refresh_token": "更新 Refresh Token（可选）"
+        }
+      }
+    }
+  }
+}

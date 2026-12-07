@@ -34,13 +34,14 @@ from homeassistant.const import (
     UnitOfEnergy,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 from homeassistant.util import Throttle
 
 from .const import (
     CONF_DOMAIN,
+    PLATFORM_DOMAIN,
     DEFAULT_NAME,
     DEFAULT_TIER_LIMITS,
     DEFAULT_TIER_RATES,
@@ -630,11 +631,14 @@ class CLPSensor(SensorEntity):
 
     @property
     def device_info(self) -> DeviceInfo:
+        # entry_type matters: without it HA files this as a physical device, and
+        # a CLP account is a service, not hardware.
         return DeviceInfo(
             identifiers={(DOMAIN, self._attr_unique_id)},
             name=self._name,
             manufacturer="CLP Power Hong Kong",
             model="Electricity Account",
+            entry_type=DeviceEntryType.SERVICE,
             configuration_url="https://www.clp.com.hk",
         )
 
@@ -869,7 +873,7 @@ class CLPSensor(SensorEntity):
             if self._entry_id:
                 target_entry = self.hass.config_entries.async_get_entry(self._entry_id)
             if not target_entry:
-                entries = self.hass.config_entries.async_entries(DOMAIN)
+                entries = self.hass.config_entries.async_entries(PLATFORM_DOMAIN)
                 target_entry = entries[0] if entries else None
 
             if target_entry:
@@ -891,7 +895,7 @@ class CLPSensor(SensorEntity):
         if self._entry_id:
             target_entry = self.hass.config_entries.async_get_entry(self._entry_id)
         if not target_entry:
-            entries = self.hass.config_entries.async_entries(DOMAIN)
+            entries = self.hass.config_entries.async_entries(PLATFORM_DOMAIN)
             target_entry = entries[0] if entries else None
 
         if target_entry:

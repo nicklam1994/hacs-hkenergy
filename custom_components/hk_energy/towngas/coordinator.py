@@ -22,6 +22,7 @@ import aiohttp
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import (
@@ -146,7 +147,11 @@ class TownGasCoordinator(DataUpdateCoordinator[TownGasData]):
             self._session_expires = expiry
 
         if self._session_dead():
-            raise TownGasAuthError(
+            # ConfigEntryAuthFailed, not a bare UpdateFailed: only this one makes
+            # HA raise the Re-authenticate badge. A plain error left the entry in
+            # setup_retry with every entity gone and no way for the owner to know
+            # that a fresh OTP was what it wanted.
+            raise ConfigEntryAuthFailed(
                 "TownGas session 已過期（cookie 到期未獲續期），需要重新驗證"
             )
 
@@ -157,8 +162,10 @@ class TownGasCoordinator(DataUpdateCoordinator[TownGasData]):
 
         try:
             data = await self.client.async_fetch()
-        except TownGasAuthError:
-            raise
+        except TownGasAuthError as err:
+            # Includes the empty-account-list case, which is how a lapsed session
+            # actually presents itself.
+            raise ConfigEntryAuthFailed(str(err)) from err
         except Exception as err:  # noqa: BLE001
             if self._last_data is not None:
                 # Keep serving the last good numbers rather than blanking the UI

@@ -6,6 +6,7 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from .const import (
     CONF_DOMAIN,
+    PLATFORM_DOMAIN,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -43,7 +44,13 @@ async def async_setup(hass: HomeAssistant, config: dict):
                             if getattr(sub, "hass", None):
                                 sub.async_write_ha_state()
 
-    hass.services.async_register(CONF_DOMAIN, "refresh_tariff", handle_refresh_tariff)
+    # Registered under the integration's own domain, and only once: with several
+    # entries (e.g. one CLP plus one TownGas) async_setup still runs only once,
+    # but guarding costs nothing and makes re-setup idempotent.
+    if not hass.services.has_service(PLATFORM_DOMAIN, "refresh_clp_tariff"):
+        hass.services.async_register(
+            PLATFORM_DOMAIN, "refresh_clp_tariff", handle_refresh_tariff
+        )
     return True
 
 

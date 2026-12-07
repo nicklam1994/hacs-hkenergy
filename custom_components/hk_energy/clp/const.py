@@ -7,7 +7,15 @@ import math
 import re
 from typing import Any
 
+# `CONF_DOMAIN` is deliberately still "clphk": it is the prefix of the
+# long-term statistic ids (clphk:main_hourly_energy …) that the Energy Dashboard
+# already references, and of the device identifiers. Changing it would orphan both
+# the statistics and the device. The *integration* domain is PLATFORM_DOMAIN.
 CONF_DOMAIN = 'clphk'
+
+# The integration this code now ships inside. Used only where Home Assistant needs
+# the owning integration's domain (config entry lookups, service registration).
+PLATFORM_DOMAIN = 'hk_energy'
 
 # HTTP status / CLP error-code classification for token handling.
 # Only genuine auth failures clear stored tokens; transient statuses never do.
