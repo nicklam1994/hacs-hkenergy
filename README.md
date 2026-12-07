@@ -151,8 +151,22 @@ utilities' own JSON endpoints.
 | CLP credential login | Blocked by CLP's gateway from a server; use token paste |
 | CLP token lifetime | Access token ~1 hour (auto-refreshed), refresh token ~2 years |
 | TownGas session | 20 minutes, kept alive by polling; a long HA outage needs a new code |
+| **TownGas allows one session** | Logging in elsewhere (the website, the app, a script) can invalidate the session Home Assistant is holding, and the integration will then ask you to re-authenticate |
 | TownGas history | Monthly granularity — the utility only publishes monthly |
 | Both | Neither utility has a public API or developer agreement; these endpoints can change without notice |
+
+## When it asks you to re-authenticate
+
+TownGas sessions are single-use per account. If you sign in on the TownGas website
+while Home Assistant is holding a session, or the session lapses during a long
+outage, Home Assistant shows **Re-authenticate** on the TownGas entry.
+
+Click it, enter the account password, and type the code that arrives by email.
+The new session is stamped when it is saved, so it takes over from the previous
+one — including over a newer copy the integration may have cached locally.
+
+Nothing needs deleting, and the entities keep their ids and their history.
+
 
 ## Merged from two integrations
 

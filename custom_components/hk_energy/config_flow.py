@@ -28,6 +28,7 @@ from homeassistant.config_entries import (
     OptionsFlow,
 )
 from homeassistant.const import CONF_NAME
+from homeassistant.util import dt as dt_util
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
     NumberSelector,
@@ -77,6 +78,7 @@ from .towngas.client import (
     load_cookies,
 )
 from .towngas.const import (
+    CONF_COOKIES_AT,
     CONF_DATA_INTERVAL_HOURS,
     CONF_KEEPALIVE_MINUTES,
     DATA_INTERVAL_HOURS,
@@ -487,6 +489,9 @@ class HkEnergyConfigFlow(ConfigFlow, domain=DOMAIN):
             **creds,
             CONF_ACCOUNT: data.account,
             CONF_COOKIES: cookies,
+            # Stamped so the coordinator can tell these cookies are newer than
+            # whatever the Store still holds from the session being replaced.
+            CONF_COOKIES_AT: dt_util.utcnow().isoformat(),
             CONF_SERVICE: SERVICE_TOWNGAS,
         }
         return await self._create_entry(f"TownGas {data.account}", entry_data)

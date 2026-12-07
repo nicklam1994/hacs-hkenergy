@@ -19,6 +19,10 @@ DEFAULT_TIMEOUT = 30
 KEEPALIVE_MINUTES = 5
 
 # Both intervals are settable from the entry's options; these are the defaults.
+# Written by the config flow whenever it stores new cookies, so the coordinator can
+# tell whether the entry or the Store is the newer session.
+CONF_COOKIES_AT = "cookies_at"
+
 CONF_KEEPALIVE_MINUTES = "keepalive_minutes"
 CONF_DATA_INTERVAL_HOURS = "data_interval_hours"
 MIN_KEEPALIVE_MINUTES = 2

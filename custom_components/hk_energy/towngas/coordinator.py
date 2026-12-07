@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import logging
 import time
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import aiohttp
 
@@ -40,6 +40,7 @@ from .client import (
     session_expiry,
 )
 from .const import (
+    CONF_COOKIES_AT,
     CONF_DATA_INTERVAL_HOURS,
     CONF_KEEPALIVE_MINUTES,
     DATA_INTERVAL_HOURS,
@@ -50,6 +51,21 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 STORAGE_VERSION = 1
+
+
+def _parse_dt(value: object) -> datetime | None:
+    """Parse the ISO timestamps stored in the entry and the Store.
+
+    A missing or malformed stamp returns None, so callers fall back to whichever
+    source they can still trust instead of crashing on a hand-edited entry.
+    """
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=dt_util.UTC)
 
 
 class TownGasCoordinator(DataUpdateCoordinator[TownGasData]):
@@ -90,17 +106,37 @@ class TownGasCoordinator(DataUpdateCoordinator[TownGasData]):
 
         Two sources on purpose: the config entry holds the cookies captured at
         setup/reauth (that is all a fresh install has), while the Store holds the
-        ones rotated since. Store wins when present, because it is newer.
+        ones rotated since. The newer one wins — see below.
         """
         stored = await self._store.async_load() or {}
-        cookies = stored.get("cookies") or self.entry.data.get("cookies") or {}
+        store_cookies = stored.get("cookies") or {}
+        entry_cookies = self.entry.data.get("cookies") or {}
+
+        # The newest session wins, not simply the Store. After a re-authentication
+        # the entry holds cookies that are seconds old while the Store still holds
+        # the previous, expired jar; preferring the Store threw the fresh login
+        # away and the very next read failed with an empty account list — which is
+        # why re-authenticating appeared to succeed and then fail immediately.
+        if store_cookies and entry_cookies:
+            store_at = _parse_dt(stored.get("saved_at"))
+            entry_at = _parse_dt(self.entry.data.get(CONF_COOKIES_AT))
+            if entry_at is not None and (store_at is None or entry_at >= store_at):
+                cookies = entry_cookies
+                source = "config entry（較新）"
+            else:
+                cookies = store_cookies
+                source = "store"
+        else:
+            cookies = entry_cookies or store_cookies
+            source = "config entry" if entry_cookies else "store"
+
         self._saved_cookies = dict(cookies)
         load_cookies(self._session.cookie_jar, self._saved_cookies)
         self._session_expires = session_expiry(self._session.cookie_jar)
         if self._saved_cookies:
-            _LOGGER.debug("TownGas: 還原 %d 個 cookie（來源 %s）",
-                          len(self._saved_cookies),
-                          "store" if stored.get("cookies") else "config entry")
+            _LOGGER.debug(
+                "TownGas: 還原 %d 個 cookie（來源 %s）", len(self._saved_cookies), source
+            )
 
     async def async_save_session(self) -> None:
         """Persist cookies (and the last data) so a restart does not cost an OTP."""
@@ -153,7 +189,12 @@ class TownGasCoordinator(DataUpdateCoordinator[TownGasData]):
         # RefreshCookies only renews once the remaining life is low, so an
         # occasional "success" that changes nothing is normal, not an error. Only
         # the cookie deadline decides whether the session actually survived.
-        await self.client.async_refresh_session()
+        # RefreshCookies answers "fail" only when there is no session left to
+        # renew — measured: with time remaining it answers "success" whether or
+        # not it actually moved the deadline. So a failure here is the earliest
+        # honest signal that the session is gone, and it arrives before the
+        # account-list call has to be made.
+        renewed = await self.client.async_refresh_session()
         expiry = session_expiry(self._session.cookie_jar)
         if expiry is not None:
             self._session_expires = expiry
@@ -165,13 +206,14 @@ class TownGasCoordinator(DataUpdateCoordinator[TownGasData]):
         if dump_cookies(self._session.cookie_jar) != self._saved_cookies:
             await self.async_save_session()
 
-        if self._session_dead():
+        if not renewed or self._session_dead():
             # ConfigEntryAuthFailed, not a bare UpdateFailed: only this one makes
             # HA raise the Re-authenticate badge. A plain error left the entry in
             # setup_retry with every entity gone and no way for the owner to know
             # that a fresh OTP was what it wanted.
             raise ConfigEntryAuthFailed(
-                "TownGas session 已過期（cookie 到期未獲續期），需要重新驗證"
+                "TownGas session 已失效，請在 HA 重新驗證（煤氣同一時間只允許一個"
+                "登入，重新驗證前請勿在網頁或其他工具登入同一帳戶）"
             )
 
         # 2. Read the data only when it is worth reading, and reuse the previous
