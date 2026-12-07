@@ -103,6 +103,20 @@ charges, 24 months of payments, the bill as a PDF), and it is still not worth it
 A manual "refresh" button with a human-typed code would work. It was declined on
 effort-versus-value, not on feasibility.
 
+## Writing session data into a running Home Assistant
+
+`core.config_entries` is loaded into memory at startup and is **not** re-read. Writing
+that file while HA runs is invisible to it, and the next save from HA overwrites the
+change. Two ways to make a new session take effect:
+
+* write `.storage/towngas.<entry_id>` instead — the Store **is** read from disk at
+  load time, so a reload picks it up immediately; or
+* stop HA, write the entry, then start it.
+
+This cost an hour of chasing a "login succeeded but still dead" that was really the
+store/entry precedence check working exactly as designed against a stale in-memory
+entry.
+
 ## Verification habits
 
 * Restarting HA destroys any config flow the browser has open — the UI then answers
