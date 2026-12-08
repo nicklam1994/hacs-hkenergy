@@ -432,6 +432,13 @@ CONF_GET_DAILY = 'get_daily'
 CONF_GET_HOURLY = 'get_hourly'
 CONF_GET_HOURLY_DAYS = 'get_hourly_days'
 
+# How many months of daily history to pull on each fetch. CLP answers one month
+# per request, so this is also the number of requests. 2 keeps the routine poll
+# light; a large value is for a deliberate one-off backfill.
+CONF_DAILY_BACKFILL_MONTHS = 'daily_backfill_months'
+DEFAULT_DAILY_BACKFILL_MONTHS = 2
+MAX_DAILY_BACKFILL_MONTHS = 12
+
 CONF_RES_ENABLE = 'renewable_energy_sensor_enable'
 CONF_RES_NAME = 'renewable_energy_sensor_name'
 CONF_RES_TYPE = 'renewable_energy_sensor_type'

@@ -59,7 +59,8 @@
           "renewable_energy_sensor_enable": "Enable Feed-in Tariff (FiT) Renewable Energy",
           "combined_tokens": "Update Tokens: Paste All (optional)",
           "access_token": "Update Access Token (optional)",
-          "refresh_token": "Update Refresh Token (optional)"
+          "refresh_token": "Update Refresh Token (optional)",
+          "daily_backfill_months": "Daily history to pull (months)"
         }
       },
       "towngas": {
@@ -138,7 +139,8 @@
           "renewable_energy_sensor_enable": "Enable Feed-in Tariff (FiT) Renewable Energy",
           "combined_tokens": "Update Tokens: Paste All (optional)",
           "access_token": "Update Access Token (optional)",
-          "refresh_token": "Update Refresh Token (optional)"
+          "refresh_token": "Update Refresh Token (optional)",
+          "daily_backfill_months": "Daily history to pull (months)"
         }
       },
       "towngas_options": {

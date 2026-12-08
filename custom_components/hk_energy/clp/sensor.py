@@ -58,6 +58,9 @@ from .const import (
     CONF_GET_BILL,
     CONF_GET_ESTIMATION,
     CONF_GET_BIMONTHLY,
+    CONF_DAILY_BACKFILL_MONTHS,
+    DEFAULT_DAILY_BACKFILL_MONTHS,
+    MAX_DAILY_BACKFILL_MONTHS,
     CONF_GET_DAILY,
     CONF_GET_HOURLY,
     CONF_GET_HOURLY_DAYS,
@@ -1416,14 +1419,38 @@ class CLPSensor(SensorEntity):
                 self._bimonthly = sorted(bimonthly, key=lambda x: x['end'] or datetime.datetime.min, reverse=True)
             self._bimonthly_last_fetch_time = datetime.datetime.now(self._timezone)
 
+    def _daily_backfill_months(self) -> int:
+        """How many months of daily history to ask for, from the entry options."""
+        try:
+            entry = self.hass.config_entries.async_get_entry(self._entry_id)
+        except (AttributeError, KeyError):
+            entry = None
+        raw = ((entry.options or {}).get(CONF_DAILY_BACKFILL_MONTHS)
+               if entry is not None else None)
+        if raw is None:
+            raw = (entry.data.get(CONF_DAILY_BACKFILL_MONTHS)
+                   if entry is not None else None)
+        try:
+            months = int(float(str(raw)))
+        except (TypeError, ValueError):
+            return DEFAULT_DAILY_BACKFILL_MONTHS
+        return max(1, min(MAX_DAILY_BACKFILL_MONTHS, months))
+
     @handle_errors
     async def main_get_daily(self):
         now = datetime.datetime.now(self._timezone)
         this_month = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
 
-        # CLP Daily API allows up to ~31 days per request.
-        # Backfill 2 months on initial setup; subsequent 12h updates fetch current month only.
-        months_to_fetch = 2 if not getattr(self, "_daily_backfill_done", False) else 1
+        # CLP answers one month per request (about 31 days).
+        #
+        # The window comes from the entry's options so a backfill is something the
+        # user can ask for rather than a hardcoded guess: the routine poll keeps
+        # the default (2 months), and raising the option to 11 and reloading pulls
+        # the whole year once. `_daily_backfill_done` then drops it back to the
+        # current month so the poll stays light.
+        months_to_fetch = self._daily_backfill_months()
+        if getattr(self, "_daily_backfill_done", False):
+            months_to_fetch = 1
 
         async def _fetch_month(month_offset: int) -> list[dict]:
             m_start = this_month - relativedelta.relativedelta(months=month_offset)

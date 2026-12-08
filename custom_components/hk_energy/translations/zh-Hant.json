@@ -59,7 +59,8 @@
           "renewable_energy_sensor_enable": "啟用上網電價 (FiT) 可再生能源監測",
           "combined_tokens": "更新 Token：一鍵貼上完整內容（可選）",
           "access_token": "更新 Access Token（可選）",
-          "refresh_token": "更新 Refresh Token（可選）"
+          "refresh_token": "更新 Refresh Token（可選）",
+          "daily_backfill_months": "每日歷史回溯（月數）"
         }
       },
       "towngas": {
@@ -138,7 +139,8 @@
           "renewable_energy_sensor_enable": "啟用上網電價 (FiT) 可再生能源監測",
           "combined_tokens": "更新 Token：一鍵貼上完整內容（可選）",
           "access_token": "更新 Access Token（可選）",
-          "refresh_token": "更新 Refresh Token（可選）"
+          "refresh_token": "更新 Refresh Token（可選）",
+          "daily_backfill_months": "每日歷史回溯（月數）"
         }
       },
       "towngas_options": {

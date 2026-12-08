@@ -42,6 +42,7 @@ from .const import (
     CONF_CUSTOM_SUBSIDY,
     CONF_CUSTOM_TIER_RATES,
     CONF_CUSTOM_TIER_LIMITS,
+    CONF_DAILY_BACKFILL_MONTHS,
     CONF_GET_ACCT,
     CONF_GET_BILL,
     CONF_GET_BIMONTHLY,
@@ -123,6 +124,11 @@ def _build_options_schema(defaults: dict[str, Any]) -> vol.Schema:
                 CONF_GET_DAILY,
                 default=bool(defaults.get(CONF_GET_DAILY, True)),
             ): BooleanSelector(),
+            # How many months of daily history to pull; raise it for a backfill.
+            vol.Optional(
+                CONF_DAILY_BACKFILL_MONTHS,
+                default=int(float(defaults.get(CONF_DAILY_BACKFILL_MONTHS, 2) or 2)),
+            ): NumberSelector(NumberSelectorConfig(min=1, max=12, step=1, mode=NumberSelectorMode.BOX)),
             vol.Optional(
                 CONF_GET_ESTIMATION,
                 default=bool(defaults.get(CONF_GET_ESTIMATION, True)),
@@ -199,6 +205,11 @@ def _build_setup_schema(defaults: dict[str, Any]) -> vol.Schema:
                 CONF_GET_DAILY,
                 default=bool(defaults.get(CONF_GET_DAILY, True)),
             ): BooleanSelector(),
+            # How many months of daily history to pull; raise it for a backfill.
+            vol.Optional(
+                CONF_DAILY_BACKFILL_MONTHS,
+                default=int(float(defaults.get(CONF_DAILY_BACKFILL_MONTHS, 2) or 2)),
+            ): NumberSelector(NumberSelectorConfig(min=1, max=12, step=1, mode=NumberSelectorMode.BOX)),
             vol.Optional(
                 CONF_GET_ESTIMATION,
                 default=bool(defaults.get(CONF_GET_ESTIMATION, True)),

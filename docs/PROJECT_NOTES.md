@@ -138,6 +138,30 @@ This cost an hour of chasing a "login succeeded but still dead" that was really 
 store/entry precedence check working exactly as designed against a stale in-memory
 entry.
 
+## CLP daily history
+
+`consumption/history` answers **one month per POST** (about 31 days) and is the only
+source of official kWh. The window is the entry option `daily_backfill_months`
+(1–12, default 2): the routine poll keeps it small, and setting it to 12 once pulls
+a whole year. `_daily_backfill_done` collapses it back to the current month after a
+successful read so the poll stays light.
+
+The daily rows are imported as *cumulative* sums and `_import_daily_statistics`
+finds the sum that precedes the earliest new row to use as a base — so backfilling
+backwards does not reset the counter. That base lookup is why an older month can be
+added later without corrupting the totals.
+
+Use `clphk:main_daily_energy` / `_daily_cost` as the Energy dashboard's grid source.
+The hourly pair only holds the last day or two, so a year view on hourly is empty
+even though the data is fine. Hourly is for today's detail, daily is for history;
+one source cannot be both.
+
+`consumption/history` also answers `{"code":117003,"operation failed"}` when called
+with a hand-rolled copy of the request from outside the integration, while
+`consumption/info` answers 200 with the same token. Do not conclude the endpoint is
+broken from that — the integration's own `AsyncSession` succeeds. Driving the
+integration (set the option, reload) beats reimplementing the call.
+
 ## Verification habits
 
 * Restarting HA destroys any config flow the browser has open — the UI then answers

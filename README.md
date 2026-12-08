@@ -112,7 +112,20 @@ already references, and renaming it would orphan the history.
 ## Energy Dashboard
 
 **Electricity:** Settings → Dashboards → Energy → Add consumption →
-`clphk:main_hourly_energy`, cost `clphk:main_hourly_cost`.
+`clphk:main_daily_energy`, cost `clphk:main_daily_cost`.
+
+Use the *daily* pair. CLP returns one month per request and the integration keeps
+a rolling window of daily history, so these carry months of data and the year view
+works. The *hourly* pair (`clphk:main_hourly_energy`) only covers the last couple
+of days — it gives finer resolution for today at the cost of an empty year chart,
+so it is the wrong choice for a long-range view.
+
+### Backfilling more history
+
+Settings → Devices & Services → HK Energy (the CLP entry) → **Configure** →
+**Daily history to pull (months)**. Raise it (up to 12) and save; the entry reloads
+and pulls that many months of official daily figures, then drops back to the
+current month so the routine poll stays light. Each month is one request.
 
 **Gas:** add `sensor.towngas_meter_reading` as a gas source. It is the meter
 counter — a monotonic volume figure — which is the only shape Home Assistant's
