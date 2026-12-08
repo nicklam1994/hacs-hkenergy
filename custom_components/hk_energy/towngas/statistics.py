@@ -22,7 +22,11 @@ import logging
 from datetime import datetime, time, timedelta
 from typing import TYPE_CHECKING
 
-from homeassistant.components.recorder.models import StatisticData, StatisticMetaData
+from homeassistant.components.recorder.models import (
+    StatisticData,
+    StatisticMeanType,
+    StatisticMetaData,
+)
 from homeassistant.components.recorder.statistics import async_import_statistics
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
@@ -110,6 +114,10 @@ async def async_import_towngas_statistics(
         return
 
     metadata = StatisticMetaData(
+        # Required as of HA 2026.6: a metadata blob without mean_type is rejected
+        # with "Statistics metadata must specify mean_type" and the import is
+        # silently skipped. NONE is correct for a counter that has no mean.
+        mean_type=StatisticMeanType.NONE,
         has_mean=False,
         has_sum=True,
         name=None,
