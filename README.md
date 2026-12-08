@@ -128,6 +128,20 @@ CCF, L). TownGas's monthly MJ figures cannot go there.
 > with a monthly standing charge, so there is no per-m³ price to hand Home
 > Assistant, and no cumulative cost counter to chart.
 
+### Why the gas chart looks empty on "today"
+
+TownGas publishes one figure a month, and the meter only moves when the utility
+reads it. On a day/week view the gas chart is therefore flat at zero — that is the
+data being honest, not the integration failing. Pick **最近 12 個月** (or 今年) in the
+date range selector to see the history.
+
+The integration rebuilds that history automatically. Every time it reads the
+account it converts the published months to meter units (TownGas defines one meter
+unit as 48 MJ) and walks the counter backwards from the newest actual meter
+reading, then publishes the series as long-term statistics. Nothing is estimated
+and no conversion factor is invented: all 13 months in the published window divide
+into whole meter units, which is what makes the reverse walk exact.
+
 ## Service
 
 `hk_energy.refresh_clp_tariff` re-fetches CLP's official tariff and refreshes

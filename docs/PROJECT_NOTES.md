@@ -89,6 +89,27 @@ TownGas states one meter unit is 48 MJ. No MJ→m³ coefficient is invented anyw
 Gas cost is not available: TownGas bills in MJ tiers plus a monthly standing
 charge, so there is no per-m³ price and no cumulative cost counter.
 
+### Backfilling the gas history
+
+`towngas/statistics.py` rebuilds the cumulative counter from the published months
+and imports it as long-term statistics on every data read. Two things make it work:
+
+* **The reverse walk is exact, not estimated.** One meter unit is 48 MJ by
+  TownGas's own definition, and all 13 published months divide into whole units
+  (672→14, 816→17, 576→12 …). So latest reading minus each month's units gives real
+  past readings.
+* **A row must be written at "now".** The recorder keeps its own running total
+  starting from zero. Imported history that ends above the live value draws a cliff
+  on the chart. The extra row at the current timestamp with the current reading
+  keeps the two series agreeing, and future growth continues from there.
+
+Rows are stamped at month-end 23:00 so the monthly bars line up with calendar
+months. Stamping them at month *start* shifts every bar one month early — the
+totals stay right, so it is easy to miss.
+
+Do not import the same series by hand while HA is running: `core.config_entries`
+is not re-read, and `async_import_statistics` is the supported path.
+
 ## WSD (water) — deliberately not built
 
 The eSD portal has everything worth having (meter readings, water and sewage

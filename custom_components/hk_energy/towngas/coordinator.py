@@ -238,6 +238,12 @@ class TownGasCoordinator(DataUpdateCoordinator[TownGasData]):
         self._last_data = data
         self._last_data_at = dt_util.utcnow()
         await self.async_save_session()
+
+        # Rebuild the long-term counter from the published months. Done here rather
+        # than once at setup so a corrected month is picked up on the next read.
+        from .statistics import async_import_towngas_statistics
+
+        await async_import_towngas_statistics(self.hass, data)
         _LOGGER.debug("TownGas: 已更新 %d 個月資料，賬單 %s",
                       len(data.months), data.bill_amount)
         return data
