@@ -4,7 +4,7 @@ One integration, two Hong Kong utilities:
 
 | Service | What you get |
 |---------|--------------|
-| **CLP** (中電) | Hourly smart-meter readings into the Energy Dashboard, official tiered tariffs, projected bill, balance |
+| **CLP** (中華電力) | Hourly smart-meter readings into the Energy Dashboard, official tiered tariffs, projected bill, balance |
 | **TownGas** (中華煤氣) | Monthly gas consumption, running estimate, amount due, balance, meter reading |
 
 Install once, then add each service you use. They are separate config entries, so
