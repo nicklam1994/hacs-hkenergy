@@ -1,15 +1,22 @@
 {
   "domain": "hk_energy",
   "name": "HK Energy — CLP & TownGas",
-  "codeowners": ["@nicklam1994", "@thematrixdev"],
+  "codeowners": [
+    "@nicklam1994"
+  ],
   "config_flow": true,
-  "dependencies": ["recorder"],
+  "dependencies": [
+    "recorder"
+  ],
   "documentation": "https://github.com/nicklam1994/hacs-hkenergy-clp-towngas",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/nicklam1994/hacs-hkenergy-clp-towngas/issues",
-  "loggers": ["custom_components.hk_energy"],
-  "quality_scale": "bronze",
-  "requirements": ["curl_cffi>=0.15.0"],
-  "version": "1.1.0"
+  "loggers": [
+    "custom_components.hk_energy"
+  ],
+  "requirements": [
+    "curl_cffi>=0.15.0"
+  ],
+  "version": "1.1.2"
 }

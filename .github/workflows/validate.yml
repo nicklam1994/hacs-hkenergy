@@ -22,9 +22,9 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # Two integrations share this repository; the brands are shipped in
-          # each custom_components/<domain>/brand directory.
-          ignore: brands
+          # No `ignore:` here on purpose. HACS only accepts a repository into the
+          # default store when this action passes without errors *or ignores*.
+          # The brand images live in custom_components/hk_energy/brand/.
 
   lint:
     name: ruff
