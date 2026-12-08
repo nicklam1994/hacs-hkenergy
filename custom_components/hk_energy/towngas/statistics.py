@@ -44,11 +44,23 @@ MJ_PER_METER_UNIT = 48.0
 STATISTIC_ID = "sensor.towngas_meter_reading"
 
 
+def _hour_floor(moment: datetime) -> datetime:
+    """Truncate to the top of the hour.
+
+    The recorder rejects any statistics row whose minutes or seconds are not
+    zero ("Invalid timestamp: timestamps must be from the top of the hour"), so
+    every row goes through here rather than relying on each caller being exact.
+    """
+    return moment.replace(minute=0, second=0, microsecond=0)
+
+
 def _month_end(moment: datetime) -> datetime:
     """Last hour of the month `moment` falls in, in local time."""
     first = moment.replace(day=1)
     nxt = (first + timedelta(days=32)).replace(day=1)
-    return datetime.combine((nxt - timedelta(days=1)).date(), time(23, 0), first.tzinfo)
+    return _hour_floor(
+        datetime.combine((nxt - timedelta(days=1)).date(), time(23, 0), first.tzinfo)
+    )
 
 
 def _parse_month(label: str) -> datetime | None:
@@ -96,7 +108,7 @@ def build_rows(data: TownGasData) -> list[StatisticData]:
 
     # Pin the live value to now, so the recorder's own zero-based running total
     # cannot draw a cliff under the imported history.
-    now = dt_util.utcnow()
+    now = _hour_floor(dt_util.utcnow())
     rows.append(
         StatisticData(start=now, state=float(latest.meter_reading),
                       sum=float(latest.meter_reading))
