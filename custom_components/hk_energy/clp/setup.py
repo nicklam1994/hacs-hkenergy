@@ -57,6 +57,11 @@ async def async_setup(hass: HomeAssistant, config: dict):
 
 
 async def async_setup_entry(hass: HomeAssistant, entry):
+    # Register the token-receive webhook *before* the token check below. The
+    # check raises ConfigEntryAuthFailed when the pair is empty, and an empty
+    # pair is exactly when the browser has to be able to push a fresh one — a
+    # webhook registered after the raise never existed when it was most needed.
+    async_register_token_webhook(hass, entry.entry_id)
     if not (entry.data.get("access_token") and entry.data.get("refresh_token")):
         # Nothing to poll without a token, and a sensor that just sits
         # `unavailable` tells the owner nothing. Raising ConfigEntryAuthFailed
@@ -88,7 +93,6 @@ async def async_setup_entry(hass: HomeAssistant, entry):
 
     await hass.config_entries.async_forward_entry_setups(entry, ["sensor"])
     await _async_cleanup_orphaned_devices(hass, entry.entry_id)
-    async_register_token_webhook(hass, entry.entry_id)
     return True
 
 
