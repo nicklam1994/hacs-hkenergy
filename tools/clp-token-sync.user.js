@@ -1,9 +1,10 @@
 // ==UserScript==
 // @name         CLP → Home Assistant token sync
 // @namespace    nicklam1994/hk_energy
-// @version      1.2
+// @version      1.3
 // @description  After you sign in at clp.com.hk, push the localStorage act/rct pair to the hk_energy webhook so Home Assistant picks it up without F12 or copy/paste. Shows a small badge so you can see it is running.
 // @match        https://www.clp.com.hk/*
+// @match        https://clp.com.hk/*
 // @run-at       document-idle
 // @grant        GM_xmlhttpRequest
 // @connect      homeassistant.local
