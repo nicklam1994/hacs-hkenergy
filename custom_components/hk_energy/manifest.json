@@ -6,7 +6,8 @@
   ],
   "config_flow": true,
   "dependencies": [
-    "recorder"
+    "recorder",
+    "webhook"
   ],
   "documentation": "https://github.com/nicklam1994/hacs-hkenergy-clp-towngas",
   "integration_type": "service",
@@ -18,5 +19,5 @@
   "requirements": [
     "curl_cffi>=0.15.0"
   ],
-  "version": "1.1.6"
+  "version": "1.1.7"
 }

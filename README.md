@@ -69,6 +69,21 @@ console.log("Access Token:\n" + localStorage.getItem("act") + "\n\nRefresh Token
 4. **Close the incognito window — do not press Log out.** Logging out revokes the
    refresh token on CLP's side, and the pasted value then looks like a wrong one.
 
+**Hands-free alternative — userscript**
+
+`tools/clp-token-sync.user.js` is a Tampermonkey userscript for
+`https://www.clp.com.hk/*`. Once installed, signing in on clp.com.hk in that
+browser is enough: when `localStorage.act` and `localStorage.rct` appear, the
+script POSTs them to the integration's webhook
+(`/api/webhook/hk_energy_clp_<entry-derived-id>`), the webhook validates the
+access token against CLP, writes the pair into the CLP config entry and reloads
+it. No console, no copy/paste, no incognito dance.
+
+The webhook id is derived from the CLP entry id (see
+`clp/webhook.py:webhook_id_for`), so it survives a re-auth and is not stored in
+the entry. It is registered whenever the CLP entry is set up and answers
+`400 {"ok": false, "error": ...}` when the pushed token is missing or rejected.
+
 ### TownGas — account + code is the normal route
 
 TownGas forces an email one-time code on **every new login**. It is not a

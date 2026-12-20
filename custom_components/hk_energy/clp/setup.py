@@ -8,6 +8,7 @@ from .const import (
     CONF_DOMAIN,
     PLATFORM_DOMAIN,
 )
+from .webhook import async_register_token_webhook, async_unregister_token_webhook
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -75,11 +76,13 @@ async def async_setup_entry(hass: HomeAssistant, entry):
 
     await hass.config_entries.async_forward_entry_setups(entry, ["sensor"])
     await _async_cleanup_orphaned_devices(hass, entry.entry_id)
+    async_register_token_webhook(hass, entry.entry_id)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry):
     """Unload a config entry."""
+    async_unregister_token_webhook(hass, entry.entry_id)
     unload_ok = await hass.config_entries.async_unload_platforms(entry, ["sensor"])
     if unload_ok and CONF_DOMAIN in hass.data:
         hass.data[CONF_DOMAIN].pop(entry.entry_id, None)
