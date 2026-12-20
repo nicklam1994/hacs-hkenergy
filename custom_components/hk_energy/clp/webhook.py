@@ -22,7 +22,7 @@ from homeassistant.components import webhook
 from homeassistant.core import HomeAssistant
 
 from ..const import CONF_ACCESS_TOKEN, CONF_REFRESH_TOKEN, DOMAIN
-from .flow_helpers import _validate_access_token
+from .flow_helpers import _normalize_token, _validate_access_token
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -95,10 +95,21 @@ async def _async_handle(
         _LOGGER.warning("CLP token webhook rejected the access token: %s", error)
         return web.json_response({"ok": False, "error": error}, status=400)
 
+    # The browser's localStorage holds `rct` as a JSON envelope
+    # ({"data": "<base64 uuid>", ...}), while the API and the refresh call take
+    # the bare UUID. The config flow runs _normalize_token on both inputs; the
+    # webhook used to store the envelope verbatim, which made
+    # /identity/manage/account/refresh_token answer 500 "System exception" the
+    # moment the access token expired.
+    refresh_token, refresh_error = _normalize_token(refresh)
+    if not refresh_token:
+        _LOGGER.warning("CLP token webhook: refresh token unusable (%s)", refresh_error)
+        return web.json_response({"ok": False, "error": refresh_error}, status=400)
+
     data = {
         **entry.data,
         CONF_ACCESS_TOKEN: token,
-        CONF_REFRESH_TOKEN: refresh,
+        CONF_REFRESH_TOKEN: refresh_token,
     }
     hass.config_entries.async_update_entry(entry, data=data)
     _LOGGER.info("CLP tokens received via webhook; reloading %s", entry.title)
