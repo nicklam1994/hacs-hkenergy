@@ -9,10 +9,10 @@
     "recorder",
     "webhook"
   ],
-  "documentation": "https://github.com/nicklam1994/hacs-hkenergy-clp-towngas",
+  "documentation": "https://github.com/nicklam1994/hacs-hkenergy",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/nicklam1994/hacs-hkenergy-clp-towngas/issues",
+  "issue_tracker": "https://github.com/nicklam1994/hacs-hkenergy/issues",
   "loggers": [
     "custom_components.hk_energy"
   ],

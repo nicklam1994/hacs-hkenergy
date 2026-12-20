@@ -29,4 +29,4 @@
 
 `hk_energy.refresh_clp_tariff` — 即時重新抓取 CLP 官方電價並刷新所有中電實體。
 
-詳情見 [README](https://github.com/nicklam1994/hacs-hkenergy-clp-towngas#readme)。
+詳情見 [README](https://github.com/nicklam1994/hacs-hkenergy#readme)。

@@ -15,7 +15,7 @@ an expired CLP token never takes TownGas down with it.
 ### HACS (recommended)
 
 1. **HACS → Integrations → ⋮ → Custom repositories**
-2. URL `https://github.com/nicklam1994/hacs-hkenergy-clp-towngas`, category **Integration**
+2. URL `https://github.com/nicklam1994/hacs-hkenergy`, category **Integration**
 3. Download **HK Energy** and restart Home Assistant
 
 ### Manual

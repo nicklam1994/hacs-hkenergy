@@ -28,7 +28,7 @@ else's Home Assistant without re-discovering the traps.
 - You are debugging why a userscript / bookmarklet push never arrives.
 
 The integration lives at
-`https://github.com/nicklam1994/hacs-hkenergy-clp-towngas`
+`https://github.com/nicklam1994/hacs-hkenergy`
 (`custom_components/hk_energy`). The relevant files:
 
 | file | role |
