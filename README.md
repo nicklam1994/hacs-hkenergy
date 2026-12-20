@@ -12,7 +12,18 @@ an expired CLP token never takes TownGas down with it.
 
 ## Install
 
-### HACS (recommended)
+### Home Assistant Marketplace (2026.x, recommended)
+
+Recent Home Assistant versions ship the **Marketplace** integration (the
+built-in successor to HACS):
+
+1. **Settings → Marketplace** (or the Marketplace sidebar entry)
+2. Add the custom repository `nicklam1994/hacs-hkenergy`, category **Integration**
+3. Install **HK Energy — CLP & TownGas** and restart Home Assistant
+
+Updates are then offered inside HA as new releases are tagged.
+
+### HACS (older installs)
 
 1. **HACS → Integrations → ⋮ → Custom repositories**
 2. URL `https://github.com/nicklam1994/hacs-hkenergy`, category **Integration**

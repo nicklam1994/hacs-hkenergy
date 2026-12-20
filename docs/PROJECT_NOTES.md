@@ -69,6 +69,37 @@ and fails at submit time with `Handler ... doesn't support step towngas_options`
 
 hassfest rejects both. Put links in `description_placeholders` instead.
 
+### Installed through Home Assistant's Marketplace (not HACS)
+
+HA 2026.x replaced HACS with the built-in **Marketplace** integration. The CLP/
+TownGas install on the NAS is a Marketplace custom repository
+(`nicklam1994/hacs-hkenergy`), not a manual copy and not HACS. Manage it with the
+websocket commands (`marketplace/repositories/list|add|remove`,
+`marketplace/repository/install|uninstall|refresh`), or just the UI.
+
+Swapping a custom repository for a renamed/new GitHub repo is blocked from the
+UI in both directions:
+
+* `repository/install` refuses when another installed repository owns the same
+  domain directory (`integration_owned`: "The hk_energy directory belongs to …");
+* `repository/uninstall` refuses while config entries for that domain exist
+  (`repository_in_use`), and `repositories/remove` refuses while installed.
+
+The workable order, done once with HA stopped: delete the old repository record
+from `.storage/marketplace.repositories` (and from `custom_repositories` in
+`.storage/marketplace.common`), start HA, then `marketplace/repositories/add`
+the new repo, `repository/refresh`, `repository/install <id> <tag>` (this writes
+`custom_components/hk_energy`), and restart. Config entries stay untouched.
+
+### The webhook must normalise `localStorage.rct` before storing it
+
+`clp/webhook.py` takes `act`/`rct` straight from the browser. `act` is a plain
+UUID; `rct` is a JSON envelope (`{"data": "<base64 uuid>", …}`). The refresh
+endpoint wants the bare UUID — storing the envelope quotes fine (the access token
+works for its lifetime) and then `/identity/manage/account/refresh_token` answers
+`500 {"code":500,"message":"System exception"}` and every CLP sensor goes
+`unknown`. Run `_normalize_token` on it, as the config flow does.
+
 ## TownGas session rules
 
 Measured, not assumed.
