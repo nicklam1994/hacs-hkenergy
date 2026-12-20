@@ -75,14 +75,20 @@
         "description": "輸入 TownGas eService 的登入名稱與密碼。\n\n網站每次新登入都會寄一次性驗證碼到你登記的電郵，下一步會請你輸入。憑證只存在 HA 的整合設定，不會寫入 YAML。",
         "data": {
           "username": "登入名稱",
-          "password": "密碼"
+          "password": "密碼",
+          "remember_credentials": "記住賬密"
+        },
+        "data_description": {
+          "remember_credentials": "把登入名稱與密碼存進本整合，下次重新驗證時自動填好。取消勾選則不保存。"
         }
       },
       "towngas_otp": {
         "title": "一次性驗證碼",
-        "description": "驗證碼已寄到 {email}，{minutes} 分鐘內有效。\n\n請檢查收件匣（也看看垃圾郵件）。",
-        "data": {
-          "code": "六位驗證碼"
+        "description": "{notice}驗證碼已寄到 {email}，{minutes} 分鐘內有效。\n\n請檢查收件匣（也看看垃圾郵件）。",
+        "menu_options": {
+          "towngas_otp_enter": "輸入驗證碼",
+          "towngas_otp_resend": "重發驗證碼",
+          "towngas_credentials": "返回帳號登入"
         }
       },
       "towngas_cookies": {
@@ -94,6 +100,13 @@
       },
       "reauth_confirm": {
         "title": "重新驗證"
+      },
+      "towngas_otp_enter": {
+        "title": "輸入驗證碼",
+        "description": "請輸入寄到 {email} 的六位驗證碼。",
+        "data": {
+          "code": "六位驗證碼"
+        }
       }
     },
     "error": {

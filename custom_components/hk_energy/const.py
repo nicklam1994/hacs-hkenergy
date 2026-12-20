@@ -18,6 +18,9 @@ CONF_SERVICE = "service"
 # config flow uses the same names so the entity code does not care which.
 CONF_ACCOUNT = "account"
 CONF_PASSWORD = "password"
+# Tick box on the TownGas account form: keep username + password in the entry
+# so the next re-authentication is prefilled.
+CONF_REMEMBER = "remember_credentials"
 CONF_COOKIES = "cookies"
 CONF_ACCESS_TOKEN = "access_token"
 CONF_REFRESH_TOKEN = "refresh_token"

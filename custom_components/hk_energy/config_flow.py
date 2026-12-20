@@ -31,6 +31,7 @@ from homeassistant.const import CONF_NAME
 from homeassistant.util import dt as dt_util
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -63,6 +64,7 @@ from .const import (
     CONF_ACCOUNT,
     CONF_COOKIES,
     CONF_PASSWORD,
+    CONF_REMEMBER,
     CONF_SERVICE,
     DOMAIN,
     SERVICE_CLP,
@@ -103,18 +105,6 @@ STEP_CREDENTIALS = vol.Schema(
             TextSelectorConfig(autocomplete="username")
         ),
         vol.Required(CONF_PASSWORD): TextSelector(
-            TextSelectorConfig(type=TextSelectorType.PASSWORD,
-                               autocomplete="current-password")
-        ),
-    }
-)
-
-STEP_TOWNGAS_CREDENTIALS = vol.Schema(
-    {
-        vol.Required(TG_USERNAME): TextSelector(
-            TextSelectorConfig(autocomplete="username")
-        ),
-        vol.Required(TG_PASSWORD): TextSelector(
             TextSelectorConfig(type=TextSelectorType.PASSWORD,
                                autocomplete="current-password")
         ),
@@ -172,6 +162,12 @@ class HkEnergyConfigFlow(ConfigFlow, domain=DOMAIN):
         self._tg_session: aiohttp.ClientSession | None = None
         self._tg_guid: str | None = None
         self._tg_session_token: str | None = None
+        # What the last OTP send told us, so a resend does not lose the address
+        # shown in the form.
+        self._tg_masked_email: str | None = None
+        self._tg_expiry: int | None = None
+        # Line shown above the OTP menu after a resend or a rejected code.
+        self._tg_notice: str = ""
 
     # ------------------------------------------------------------- step 1
 
@@ -362,7 +358,14 @@ class HkEnergyConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             client = await self._tg_ensure_client()
-            self._creds = dict(user_input)
+            creds = {
+                TG_USERNAME: user_input[TG_USERNAME],
+                TG_PASSWORD: user_input[TG_PASSWORD],
+            }
+            # "Remember" is a stored fact, not a UI convenience: unchecked means
+            # the entry keeps no username or password to prefill from.
+            self._creds = creds if user_input.get(CONF_REMEMBER, True) else {}
+            self._tg_notice = ""
             try:
                 await client.async_login_password(
                     user_input[TG_USERNAME], user_input[TG_PASSWORD]
@@ -374,14 +377,11 @@ class HkEnergyConfigFlow(ConfigFlow, domain=DOMAIN):
                 if not info.get("sent"):
                     errors["base"] = "otp_send_failed"
                 else:
-                    return self.async_show_form(
-                        step_id="towngas_otp",
-                        data_schema=STEP_OTP,
-                        description_placeholders={
-                            "email": str(info.get("masked_email") or "已登記電郵"),
-                            "minutes": str(info.get("expiry_minutes") or 5),
-                        },
+                    self._tg_masked_email = str(
+                        info.get("masked_email") or "已登記電郵"
                     )
+                    self._tg_expiry = int(info.get("expiry_minutes") or 5)
+                    return await self.async_step_towngas_otp()
             except TownGasAuthError as err:
                 _LOGGER.warning("TownGas 登入被拒：%s", err)
                 errors["base"] = "invalid_auth"
@@ -396,11 +396,66 @@ class HkEnergyConfigFlow(ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="towngas_credentials",
-            data_schema=STEP_TOWNGAS_CREDENTIALS,
+            data_schema=self._tg_credentials_schema(),
             errors=errors,
         )
 
+    def _tg_credentials_schema(self) -> vol.Schema:
+        """Credentials form, prefilled from whatever the entry still holds.
+
+        The last checkbox decides whether these are written back into the entry
+        at all, so "not remembered" is a real choice and not just a prefilled
+        field. A brand-new setup defaults to remembering; after the box has been
+        cleared once, the entry has no password left and the box starts empty.
+        """
+        creds = self._creds or {}
+        remembered = bool(creds.get(TG_PASSWORD))
+        return vol.Schema(
+            {
+                vol.Required(
+                    TG_USERNAME, default=str(creds.get(TG_USERNAME) or "")
+                ): TextSelector(TextSelectorConfig(autocomplete="username")),
+                vol.Required(
+                    TG_PASSWORD, default=str(creds.get(TG_PASSWORD) or "")
+                ): TextSelector(
+                    TextSelectorConfig(
+                        type=TextSelectorType.PASSWORD,
+                        autocomplete="current-password",
+                    )
+                ),
+                vol.Optional(
+                    CONF_REMEMBER, default=True if not creds else remembered
+                ): BooleanSelector(),
+            }
+        )
+
     async def async_step_towngas_otp(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """The code screen, as a menu so it can carry two extra actions.
+
+        A config-flow form has exactly one submit button. The two things a user
+        needs when a code goes wrong — send a new one, go back to the account
+        form — therefore sit here as menu options next to "enter the code".
+        """
+        return self.async_show_menu(
+            step_id="towngas_otp",
+            menu_options=[
+                "towngas_otp_enter",
+                "towngas_otp_resend",
+                "towngas_credentials",
+            ],
+            description_placeholders=self._tg_otp_placeholders(),
+        )
+
+    def _tg_otp_placeholders(self) -> dict[str, str]:
+        return {
+            "email": self._tg_masked_email or "已登記電郵",
+            "minutes": str(self._tg_expiry or 5),
+            "notice": self._tg_notice,
+        }
+
+    async def async_step_towngas_otp_enter(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         errors: dict[str, str] = {}
@@ -414,7 +469,10 @@ class HkEnergyConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
             except TownGasAuthError as err:
                 _LOGGER.warning("TownGas 驗證碼被拒：%s", err)
-                errors["base"] = "invalid_otp"
+                # Straight back to the menu with the verdict in its text: that is
+                # where the resend and back options live.
+                self._tg_notice = "驗證碼不正確或已過期。\n\n"
+                return await self.async_step_towngas_otp()
             except (TownGasError, aiohttp.ClientError, TimeoutError) as err:
                 _LOGGER.warning("TownGas 驗證連線失敗：%s", err)
                 errors["base"] = "cannot_connect"
@@ -425,11 +483,41 @@ class HkEnergyConfigFlow(ConfigFlow, domain=DOMAIN):
                 return await self._tg_finish()
 
         return self.async_show_form(
-            step_id="towngas_otp",
+            step_id="towngas_otp_enter",
             data_schema=STEP_OTP,
             errors=errors,
-            description_placeholders={"email": "已登記電郵", "minutes": "5"},
+            description_placeholders=self._tg_otp_placeholders(),
         )
+
+    async def async_step_towngas_otp_resend(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Mail a fresh code on the same guid, then land back on the menu."""
+        client = await self._tg_ensure_client()
+        await self._tg_resend_otp(client)
+        return await self.async_step_towngas_otp()
+
+    async def _tg_resend_otp(self, client: TownGasClient) -> None:
+        """Ask for another code and record what the menu should say about it.
+
+        The guid stays valid; GenerateVerifyCode only refuses once the daily send
+        cap is hit, which deserves its own sentence rather than silence.
+        """
+        try:
+            info = await client.async_request_otp(self._tg_guid or "")
+        except (TownGasError, aiohttp.ClientError, TimeoutError) as err:
+            _LOGGER.warning("TownGas 重發驗證碼失敗：%s", err)
+            self._tg_notice = "重發驗證碼失敗，請稍後再試。\n\n"
+            return
+        if not info.get("sent"):
+            _LOGGER.warning("TownGas 重發驗證碼被拒：%s", info.get("raw"))
+            self._tg_notice = "重發驗證碼失敗（可能已達每日發送上限）。\n\n"
+            return
+        if info.get("masked_email"):
+            self._tg_masked_email = str(info["masked_email"])
+        if info.get("expiry_minutes"):
+            self._tg_expiry = int(info["expiry_minutes"])
+        self._tg_notice = "已重新發送新驗證碼。\n\n"
 
     async def async_step_towngas_cookies(
         self, user_input: dict[str, Any] | None = None
@@ -475,7 +563,7 @@ class HkEnergyConfigFlow(ConfigFlow, domain=DOMAIN):
             await self._tg_cleanup()
             return self.async_show_form(
                 step_id="towngas_credentials",
-                data_schema=STEP_TOWNGAS_CREDENTIALS,
+                data_schema=self._tg_credentials_schema(),
                 errors={"base": "cannot_connect"},
             )
         cookies = dump_cookies(self._tg_session.cookie_jar) if self._tg_session else {}

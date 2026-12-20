@@ -84,6 +84,23 @@ re-authenticate and get one more code — that is the site's design. The
 integration says so explicitly instead of silently going blank: the entry turns
 into **Re-authenticate** rather than a generic error.
 
+The code screen is a menu with three choices, because a config-flow form has
+only one submit button and a code that has expired needs a way out:
+
+| Choice | What it does |
+|--------|--------------|
+| **Enter the code** | Opens the six-digit field |
+| **Send a new code** | Mails a fresh code on the same login attempt and returns to the menu |
+| **Back to the account form** | Returns to username + password, already prefilled |
+
+A rejected code also lands back on this menu, with the verdict written above the
+options, so a five-minute code going stale is never a dead end.
+
+The account form carries a **Remember username and password** tick box. Ticked
+(the default), the sign-in name and password are stored in the config entry and
+prefill the next re-authentication. Unticked, the entry keeps no password and
+the box starts empty next time.
+
 The **Paste cookies** route asks for the browser's own cookie string instead of
 your password. The session only lives 20 minutes, so submit immediately after
 copying.

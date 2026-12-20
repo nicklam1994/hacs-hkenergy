@@ -75,14 +75,20 @@
         "description": "Enter your TownGas eService username and password.\n\nThe site emails a one-time code on every new login; the next step asks for it. Credentials are stored in the config entry, never in YAML.",
         "data": {
           "username": "Username",
-          "password": "Password"
+          "password": "Password",
+          "remember_credentials": "Remember username and password"
+        },
+        "data_description": {
+          "remember_credentials": "Keep the sign-in name and password in this integration so the next re-authentication is prefilled. Untick to leave them out of the entry."
         }
       },
       "towngas_otp": {
         "title": "One-time code",
-        "description": "A code was sent to {email} and is valid for {minutes} minutes.\n\nCheck the inbox (and the spam folder).",
-        "data": {
-          "code": "6-digit code"
+        "description": "{notice}Your TownGas eService sign-in emailed a code to {email}, valid for {minutes} minutes.\n\nCheck the inbox (and the spam folder).",
+        "menu_options": {
+          "towngas_otp_enter": "Enter the code",
+          "towngas_otp_resend": "Send a new code",
+          "towngas_credentials": "Back to the account form"
         }
       },
       "towngas_cookies": {
@@ -94,6 +100,13 @@
       },
       "reauth_confirm": {
         "title": "Re-authenticate"
+      },
+      "towngas_otp_enter": {
+        "title": "Enter the code",
+        "description": "Type the six-digit code that was emailed to {email}.",
+        "data": {
+          "code": "6-digit code"
+        }
       }
     },
     "error": {
