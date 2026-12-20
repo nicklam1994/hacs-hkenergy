@@ -42,6 +42,23 @@ writes its account number into the entry the first time it is seen, and reads it
 back in `device_info`. Without that, the serial-number row is empty after every
 restart.
 
+### Reauth must run before `_abort_if_unique_id_configured()`
+
+That helper aborts whenever *any* entry already owns the unique id — in a reauth
+that is the entry being repaired. Called before the reauth branch it ended every
+re-authentication as `already_configured` without touching the entry, so the
+entry kept its dead session. Handle `self.source == "reauth"` first, merge into
+`entry.data`, and `async_schedule_reload` (not `await async_reload`: the reload
+aborts in-progress reauth flows, this one included).
+
+### CLP auth failure must raise `ConfigEntryAuthFailed` at setup
+
+Persistent notifications are in-memory and vanish on the next restart, so a
+cleared CLP token used to leave only `unavailable` sensors. `clp/setup.py`
+raises `ConfigEntryAuthFailed` when the token pair is empty (HA then files the
+`config_entry_reauth` Repairs issue and opens the flow), and `_handle_auth_failure`
+calls `entry.async_start_reauth()`.
+
 ### A form's step_id needs a method of the same name
 
 `async_show_form(step_id="towngas_options", ...)` requires
