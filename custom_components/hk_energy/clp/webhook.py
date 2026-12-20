@@ -127,6 +127,14 @@ def async_register_token_webhook(hass: HomeAssistant, entry_id: str) -> None:
     except ValueError:
         # Already registered by a previous setup of this entry.
         _LOGGER.debug("CLP token webhook already registered for %s", entry_id)
+    else:
+        # The URL is what a browser-side helper (tools/clp-token-sync.user.js)
+        # needs, and the id is derived, not stored — so the log is where the
+        # user reads it. WARNING because custom-component INFO lines are dropped.
+        _LOGGER.warning(
+            "CLP token webhook listening: %s (paste this id into the userscript CONFIG.WEBHOOK_ID)",
+            webhook_path_for(entry_id),
+        )
 
 
 def async_unregister_token_webhook(hass: HomeAssistant, entry_id: str) -> None:
