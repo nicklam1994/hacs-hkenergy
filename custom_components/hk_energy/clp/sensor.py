@@ -961,15 +961,20 @@ class CLPSensor(SensorEntity):
 
         if target_entry:
             try:
-                self.hass.async_create_task(
-                    self.hass.config_entries.flow.async_init(
-                        DOMAIN,
-                        context={"source": "reauth", "entry_id": target_entry.entry_id},
-                        data=target_entry.data,
-                    )
-                )
-            except Exception as ex:
+                # The HA-supported way in: it opens the reauth flow AND files the
+                # `config_entry_reauth` Repairs issue. The manual flow.async_init
+                # this replaces made neither, so after the next restart there was
+                # nothing left on screen telling the owner the CLP token died.
+                target_entry.async_start_reauth(self.hass)
+            except Exception as ex:  # noqa: BLE001
                 _LOGGER.debug("Could not start reauth flow: %s", ex)
+            try:
+                # Reload so setup_entry sees the cleared tokens and raises
+                # ConfigEntryAuthFailed: that is what paints the entry as
+                # "authentication failed" (and re-arms the reauth on every restart).
+                self.hass.config_entries.async_schedule_reload(target_entry.entry_id)
+            except Exception as ex:  # noqa: BLE001
+                _LOGGER.debug("Could not schedule CLP entry reload: %s", ex)
 
     def _safe_add_external_statistics(
         self,

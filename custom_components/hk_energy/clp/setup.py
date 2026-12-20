@@ -2,6 +2,7 @@ import asyncio
 import logging
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from .const import (
@@ -56,6 +57,17 @@ async def async_setup(hass: HomeAssistant, config: dict):
 
 
 async def async_setup_entry(hass: HomeAssistant, entry):
+    if not (entry.data.get("access_token") and entry.data.get("refresh_token")):
+        # Nothing to poll without a token, and a sensor that just sits
+        # `unavailable` tells the owner nothing. Raising ConfigEntryAuthFailed
+        # is what makes HA mark the entry "authentication failed", open the
+        # reauth flow and raise the Repairs issue — including on a restart
+        # hours after the token was rejected, when the original notification
+        # is long gone (persistent notifications do not survive a restart).
+        raise ConfigEntryAuthFailed(
+            "CLP token 已失效並被清除，請重新驗證（貼上 access_token / refresh_token，"
+            "或讓瀏覽器 userscript 自動推送）"
+        )
     hass.data.setdefault(CONF_DOMAIN, {})
     hass.data[CONF_DOMAIN][entry.entry_id] = {
         "access_token": entry.data.get("access_token"),

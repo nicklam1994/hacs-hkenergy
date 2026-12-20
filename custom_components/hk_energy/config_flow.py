@@ -209,6 +209,26 @@ class HkEnergyConfigFlow(ConfigFlow, domain=DOMAIN):
                 else:
                     self._pending[CONF_ACCESS_TOKEN] = access
                     self._pending[CONF_REFRESH_TOKEN] = refresh
+                    if self.source == "reauth":
+                        # Re-auth only replaces the token pair. The tariff options
+                        # already live in the entry, and walking the setup form
+                        # again would overwrite them with its defaults.
+                        entry = self.hass.config_entries.async_get_entry(
+                            self.context["entry_id"]
+                        )
+                        name = (
+                            (entry.data.get(CONF_NAME) if entry else None)
+                            or DEFAULT_NAME
+                        )
+                        return await self._create_entry(
+                            name,
+                            {
+                                CONF_NAME: name,
+                                CONF_ACCESS_TOKEN: access,
+                                CONF_REFRESH_TOKEN: refresh,
+                                CONF_SERVICE: SERVICE_CLP,
+                            },
+                        )
                     return await self.async_step_clp_options()
 
         return self.async_show_form(
@@ -596,17 +616,37 @@ class HkEnergyConfigFlow(ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(
             f"{data.get(CONF_SERVICE)}:{identifier}", raise_on_progress=False
         )
-        self._abort_if_unique_id_configured()
 
         if self.source == "reauth":
+            # Deliberately before any `_abort_if_unique_id_configured()` call:
+            # that helper aborts whenever *any* entry already owns the unique id,
+            # and in a reauth the entry that owns it is the one being fixed. It
+            # aborted every re-authentication with "already_configured" — the
+            # flow then ended cleanly, so the entry kept its dead session and
+            # the owner only saw "setup failed".
             entry: ConfigEntry | None = self.hass.config_entries.async_get_entry(
                 self.context["entry_id"]
             )
-            if entry is not None:
-                self.hass.config_entries.async_update_entry(entry, data=data)
-                await self.hass.config_entries.async_reload(entry.entry_id)
-                return self.async_abort(reason="reauth_successful")
+            if entry is None:
+                return self.async_abort(reason="reauth_failed")
+            merged = {**entry.data, **data}
+            # Credentials the user chose not to remember must leave the entry,
+            # not linger from the previous round.
+            if (
+                data.get(CONF_SERVICE) == SERVICE_TOWNGAS
+                and not self._creds.get(TG_PASSWORD)
+            ):
+                merged.pop(TG_USERNAME, None)
+                merged.pop(TG_PASSWORD, None)
+            self.hass.config_entries.async_update_entry(entry, data=merged)
+            # Not awaited: the reload aborts in-progress reauth flows (including
+            # this one) in its own task, and the flow must be allowed to return
+            # `reauth_successful` first. The entry's update listener is not a
+            # reliable substitute — a failed entry has already dropped it.
+            self.hass.config_entries.async_schedule_reload(entry.entry_id)
+            return self.async_abort(reason="reauth_successful")
 
+        self._abort_if_unique_id_configured()
         return self.async_create_entry(title=title, data=data)
 
     # ------------------------------------------------------------ reauth
