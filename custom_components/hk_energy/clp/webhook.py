@@ -65,7 +65,22 @@ async def _async_handle(
 
     access = _pick(payload, request, "access_token", "act")
     refresh = _pick(payload, request, "refresh_token", "rct")
+    # Always log the arrival at WARNING: HA's default logger level for custom
+    # components is WARNING, so an INFO line is silently dropped — and then
+    # "nothing happened in the browser" and "the request never reached HA" look
+    # identical from the log.
+    _LOGGER.warning(
+        "CLP token webhook hit from %s (content-type=%s, body=%d bytes, act=%s, rct=%s)",
+        request.remote,
+        request.content_type,
+        len(raw),
+        bool(access),
+        bool(refresh),
+    )
     if not access or not refresh:
+        _LOGGER.warning(
+            "CLP token webhook: payload missing act/rct (body[:200]=%r)", raw[:200]
+        )
         return web.json_response(
             {"ok": False, "error": "missing access_token/refresh_token"},
             status=400,
