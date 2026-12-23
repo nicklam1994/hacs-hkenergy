@@ -5,6 +5,7 @@ on:
   pull_request:
   schedule:
     - cron: "0 0 * * *"
+  workflow_dispatch:
 
 jobs:
   hassfest:
@@ -16,6 +17,12 @@ jobs:
 
   hacs:
     name: HACS
+    # hacs/action refuses to run on a private repository ("the HACS action can
+    # only validate public repositories"), so the working repo — which is
+    # private, with the public mirror nicklam1994/hacs-hkenergy pushed from it
+    # — would fail on every push. Skip the job there; the public mirror still
+    # runs the full check.
+    if: ${{ ! github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
